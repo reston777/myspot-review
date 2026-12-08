@@ -11,10 +11,9 @@ const NAV_ITEMS: { screen: Screen; label: string; icon: React.FC<{ className?: s
 ];
 
 export function BottomNav() {
-  const { screen, navigate, selectedRestaurant, startVisit, getJournalReviews } = useApp();
+  const { screen, navigate, selectedRestaurant, startVisit, getJournalReviews, currentDraft } = useApp();
 
-  const REVIEW_SCREENS: Screen[] = ['restaurant-detail', 'verification', 'arrive', 'order', 'wait', 'bite-to-rate', 'enjoy', 'leave', 'restaurant-review', 'review-summary', 'dining-story', 'publish-success'];
-  const reviewActive = REVIEW_SCREENS.includes(screen);
+  const reviewActive = currentDraft !== null;
 
   const handleReviewPress = () => {
     if (screen === 'restaurant-detail' && selectedRestaurant) {
@@ -38,18 +37,11 @@ export function BottomNav() {
           <NavBtn key={item.screen} item={item} active={screen === item.screen} />
         ))}
 
-        {/* Center CTA */}
-        <button
+        <NavBtn
+          item={{ screen: 'home', label: 'Review!', icon: ({ className }) => <PlusCircle className={className} /> }}
+          active={reviewActive}
           onClick={handleReviewPress}
-          className={clsx(
-            'flex flex-col items-center gap-1 px-4 py-1 min-w-[44px] transition-colors',
-            reviewActive ? 'text-primary' : 'text-textSecondary'
-          )}
-          aria-label="Start Review"
-        >
-          <PlusCircle className={clsx('w-5 h-5', reviewActive && 'stroke-[2.5]')} />
-          <span className={clsx('text-[10px]', reviewActive ? 'font-semibold' : 'font-medium')}>Review!</span>
-        </button>
+        />
 
         {NAV_ITEMS.slice(2).map(item => (
           <NavBtn key={item.screen} item={item} active={screen === item.screen} />
@@ -59,11 +51,11 @@ export function BottomNav() {
   );
 }
 
-function NavBtn({ item, active }: { item: typeof NAV_ITEMS[0]; active: boolean }) {
+function NavBtn({ item, active, onClick }: { item: typeof NAV_ITEMS[0]; active: boolean; onClick?: () => void }) {
   const { navigate } = useApp();
   return (
     <button
-      onClick={() => navigate(item.screen)}
+      onClick={onClick ?? (() => navigate(item.screen))}
       className={clsx(
         'flex flex-col items-center gap-1 px-4 py-1 min-w-[44px] transition-colors',
         active ? 'text-primary' : 'text-textSecondary'
