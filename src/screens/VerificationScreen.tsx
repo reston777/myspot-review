@@ -1,69 +1,68 @@
 import React, { useState } from 'react';
-import { ArrowLeft, MapPin, QrCode, CheckCircle2, XCircle, AlertCircle, Zap, BookOpen, Loader2 } from 'lucide-react';
+import { ArrowLeft, MapPin, CheckCircle2, XCircle, AlertCircle, Zap, BookOpen, Loader2, Navigation } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useApp } from '../store/AppContext';
 import { Button, Card } from '../components/ui';
 
-type GPSScenario = 'nearby' | 'far' | 'poor';
-type QRScenario = 'valid' | 'expired' | 'invalid';
-type Step = 'gps' | 'qr' | 'session';
+const GEOFENCE_RADIUS = 300; // meters
+
+function haversineDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const R = 6371000;
+  const φ1 = (lat1 * Math.PI) / 180;
+  const φ2 = (lat2 * Math.PI) / 180;
+  const Δφ = ((lat2 - lat1) * Math.PI) / 180;
+  const Δλ = ((lon2 - lon1) * Math.PI) / 180;
+  const a = Math.sin(Δφ / 2) ** 2 + Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+type GPSStatus = 'idle' | 'checking' | 'pass' | 'fail' | 'denied' | 'unavailable';
 
 export function VerificationScreen() {
   const { selectedRestaurant: r, navigate, setVerificationStatus, addToast } = useApp();
-  const [step, setStep] = useState<Step>('gps');
-  const [gpsScenario, setGpsScenario] = useState<GPSScenario>('nearby');
-  const [qrScenario, setQrScenario] = useState<QRScenario>('valid');
-  const [gpsChecking, setGpsChecking] = useState(false);
-  const [gpsResult, setGpsResult] = useState<null | 'pass' | 'fail' | 'poor'>(null);
-  const [qrScanning, setQrScanning] = useState(false);
-  const [qrResult, setQrResult] = useState<null | 'pass' | 'fail'>(null);
+  const [gpsStatus, setGpsStatus] = useState<GPSStatus>('idle');
+  const [userCoords, setUserCoords] = useState<{ lat: number; lng: number; accuracy: number } | null>(null);
+  const [distance, setDistance] = useState<number | null>(null);
   const [sessionStarted, setSessionStarted] = useState(false);
 
-  const gpsVerified = gpsResult === 'pass';
-  const qrVerified = qrResult === 'pass';
+  if (!r) return null;
 
   const handleCheckGPS = () => {
-    setGpsChecking(true);
-    setTimeout(() => {
-      setGpsChecking(false);
-      if (gpsScenario === 'nearby') setGpsResult('pass');
-      else if (gpsScenario === 'far') setGpsResult('fail');
-      else setGpsResult('poor');
-    }, 2000);
-  };
-
-  const handleScanQR = () => {
-    setQrScanning(true);
-    setTimeout(() => {
-      setQrScanning(false);
-      setQrResult(qrScenario === 'valid' ? 'pass' : 'fail');
-    }, 1800);
-  };
-
-  const handleProceed = () => {
-    if (step === 'gps') {
-      if (gpsResult === 'pass') setStep('qr');
-      else { setVerificationStatus(false, false); }
-    } else if (step === 'qr') {
-      setStep('session');
+    if (!navigator.geolocation) {
+      setGpsStatus('unavailable');
+      return;
     }
+    setGpsStatus('checking');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude, accuracy } = pos.coords;
+        const dist = haversineDistance(latitude, longitude, r.lat, r.lng);
+        setUserCoords({ lat: latitude, lng: longitude, accuracy });
+        setDistance(dist);
+        setGpsStatus(dist <= GEOFENCE_RADIUS ? 'pass' : 'fail');
+      },
+      (err) => {
+        if (err.code === err.PERMISSION_DENIED) setGpsStatus('denied');
+        else setGpsStatus('unavailable');
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
   };
 
   const handleStartSession = () => {
     setSessionStarted(true);
-    setVerificationStatus(gpsVerified, qrVerified);
-    setTimeout(() => {
-      navigate('arrive');
-    }, 1200);
+    setVerificationStatus(true, true);
+    setTimeout(() => navigate('arrive'), 1200);
   };
 
   const handleJournalMode = () => {
     setVerificationStatus(false, false);
-    addToast('Switched to Personal Journal mode', 'info');
+    addToast('Disimpan sebagai jurnal pribadi', 'info');
     navigate('arrive');
   };
 
-  if (!r) return null;
+  const formatDistance = (m: number) =>
+    m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m)} m`;
 
   return (
     <div className="min-h-screen bg-bg pb-24">
@@ -77,36 +76,25 @@ export function VerificationScreen() {
 
         {/* Step indicators */}
         <div className="flex items-center gap-2 mt-4">
-          {(['gps', 'qr', 'session'] as Step[]).map((s, i) => (
-            <React.Fragment key={s}>
-              <div className={clsx(
-                'flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-full transition-all',
-                step === s ? 'bg-primary text-white' :
-                (s === 'qr' && step === 'session') || (s === 'gps' && step !== 'gps') ? 'bg-mint/20 text-emerald-700' :
-                'bg-gray-100 text-textSecondary'
-              )}>
-                {s === 'gps' && <MapPin className="w-3 h-3" />}
-                {s === 'qr' && <QrCode className="w-3 h-3" />}
-                {s === 'session' && <Zap className="w-3 h-3" />}
-                {s === 'gps' ? 'GPS' : s === 'qr' ? 'QR Code' : 'Session'}
-              </div>
-              {i < 2 && <div className="flex-1 h-px bg-border" />}
-            </React.Fragment>
-          ))}
+          <div className={clsx(
+            'flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-full',
+            gpsStatus === 'pass' ? 'bg-mint/20 text-emerald-700' : 'bg-primary text-white'
+          )}>
+            <MapPin className="w-3 h-3" /> GPS
+          </div>
+          <div className="flex-1 h-px bg-border" />
+          <div className={clsx(
+            'flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-full',
+            gpsStatus === 'pass' ? 'bg-primary text-white' : 'bg-gray-100 text-textSecondary'
+          )}>
+            <Zap className="w-3 h-3" /> Session
+          </div>
         </div>
       </div>
 
       <div className="px-5 py-5 space-y-4">
-        {/* Simulation Notice */}
-        <div className="bg-sky/10 border border-sky/30 rounded-xl p-3 flex gap-2">
-          <AlertCircle className="w-4 h-4 text-sky-600 flex-shrink-0 mt-0.5" />
-          <p className="text-xs text-sky-800">
-            <strong>Mode Prototipe:</strong> Semua verifikasi disimulasikan. Pilih skenario di bawah untuk mencoba hasil yang berbeda.
-          </p>
-        </div>
-
-        {/* GPS Step */}
-        {step === 'gps' && (
+        {gpsStatus !== 'pass' ? (
+          /* GPS Step */
           <div className="space-y-4 animate-fade-in">
             <Card className="p-4">
               <div className="flex items-center gap-2 mb-4">
@@ -115,104 +103,60 @@ export function VerificationScreen() {
                 </div>
                 <div>
                   <h3 className="text-sm font-semibold">GPS & Geofencing</h3>
-                  <p className="text-xs text-textSecondary">Langkah 1 dari 2</p>
+                  <p className="text-xs text-textSecondary">Konfirmasi kamu ada di sini</p>
                 </div>
               </div>
 
-              {/* Scenario selector */}
-              <div className="mb-4">
-                <p className="text-xs font-medium text-textSecondary mb-2">Skenario Uji:</p>
-                <div className="space-y-2">
-                  {([
-                    { id: 'nearby', label: 'Dekat restoran (< 50m)', badge: 'Lulus', badgeColor: 'text-emerald-600 bg-emerald-50', desc: 'User ada di dalam geofence' },
-                    { id: 'far', label: 'Jauh dari restoran (> 500m)', badge: 'Gagal', badgeColor: 'text-red-600 bg-red-50', desc: 'User di luar geofence' },
-                    { id: 'poor', label: 'Sinyal GPS buruk', badge: 'Error', badgeColor: 'text-orange-600 bg-orange-50', desc: 'Tidak bisa verifikasi lokasi' },
-                  ] as { id: GPSScenario; label: string; badge: string; badgeColor: string; desc: string }[]).map(s => (
-                    <label
-                      key={s.id}
-                      className={clsx(
-                        'flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all',
-                        gpsScenario === s.id ? 'border-primary bg-primary-soft' : 'border-border hover:border-primary/40'
-                      )}
-                    >
-                      <input
-                        type="radio"
-                        name="gps"
-                        value={s.id}
-                        checked={gpsScenario === s.id}
-                        onChange={() => { setGpsScenario(s.id); setGpsResult(null); }}
-                        className="sr-only"
-                      />
-                      <div className={clsx('w-4 h-4 rounded-full border-2 flex items-center justify-center',
-                        gpsScenario === s.id ? 'border-primary' : 'border-gray-300'
-                      )}>
-                        {gpsScenario === s.id && <div className="w-2 h-2 rounded-full bg-primary" />}
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-center justify-between">
-                          <span className="text-sm font-medium">{s.label}</span>
-                          <span className={clsx('text-xs px-2 py-0.5 rounded-full font-medium', s.badgeColor)}>{s.badge}</span>
-                        </div>
-                        <p className="text-xs text-textSecondary">{s.desc}</p>
-                      </div>
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              {/* Mock GPS data */}
+              {/* Restaurant coords */}
               <div className="bg-gray-50 rounded-xl p-3 mb-4 font-mono text-xs space-y-1 text-textSecondary">
                 <div className="flex justify-between">
-                  <span>Restaurant coords:</span>
+                  <span>Koordinat restoran</span>
                   <span className="text-textPrimary">{r.lat.toFixed(4)}, {r.lng.toFixed(4)}</span>
                 </div>
+                {userCoords && (
+                  <>
+                    <div className="flex justify-between">
+                      <span>Koordinat kamu</span>
+                      <span className="text-textPrimary">{userCoords.lat.toFixed(4)}, {userCoords.lng.toFixed(4)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Jarak</span>
+                      <span className={clsx(
+                        gpsStatus === 'pass' ? 'text-emerald-600' : 'text-red-500'
+                      )}>
+                        {distance !== null ? formatDistance(distance) : '—'}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Akurasi GPS</span>
+                      <span className={userCoords.accuracy <= 50 ? 'text-emerald-600' : userCoords.accuracy <= 100 ? 'text-orange-500' : 'text-red-500'}>
+                        ±{Math.round(userCoords.accuracy)}m
+                      </span>
+                    </div>
+                  </>
+                )}
                 <div className="flex justify-between">
-                  <span>Your coords:</span>
-                  <span className="text-textPrimary">
-                    {gpsScenario === 'nearby'
-                      ? `${(r.lat + 0.0003).toFixed(4)}, ${(r.lng + 0.0002).toFixed(4)}`
-                      : gpsScenario === 'far'
-                      ? `${(r.lat - 0.0120).toFixed(4)}, ${(r.lng + 0.0085).toFixed(4)}`
-                      : '±0.0000, ±0.0000'}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Distance:</span>
-                  <span className={clsx(
-                    gpsScenario === 'nearby' ? 'text-emerald-600' : gpsScenario === 'far' ? 'text-red-500' : 'text-orange-500'
-                  )}>
-                    {gpsScenario === 'nearby' ? '34m' : gpsScenario === 'far' ? '1.4 km' : 'Unknown'}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Accuracy:</span>
-                  <span className={gpsScenario === 'poor' ? 'text-orange-500' : 'text-emerald-600'}>
-                    {gpsScenario === 'poor' ? '±120m (poor)' : '±8m (good)'}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Geofence radius:</span>
-                  <span>100m</span>
+                  <span>Radius geofence</span>
+                  <span>{GEOFENCE_RADIUS}m</span>
                 </div>
               </div>
 
-              {gpsResult && (
-                <div className={clsx(
-                  'flex items-center gap-2 p-3 rounded-xl mb-4 animate-fade-in',
-                  gpsResult === 'pass' ? 'bg-mint/10 text-emerald-700' : 'bg-red-50 text-red-700'
-                )}>
-                  {gpsResult === 'pass'
-                    ? <CheckCircle2 className="w-5 h-5 text-mint flex-shrink-0" />
-                    : <XCircle className="w-5 h-5 flex-shrink-0" />}
+              {/* Result message */}
+              {(gpsStatus === 'fail' || gpsStatus === 'denied' || gpsStatus === 'unavailable') && (
+                <div className="flex items-start gap-2 p-3 rounded-xl bg-red-50 text-red-700 mb-4 animate-fade-in">
+                  <XCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
                   <div>
                     <p className="text-sm font-semibold">
-                      {gpsResult === 'pass' ? 'Lokasi terverifikasi!' :
-                       gpsResult === 'poor' ? 'Sinyal GPS terlalu lemah' : 'Di luar area restoran'}
+                      {gpsStatus === 'fail' ? 'Di luar area restoran' :
+                       gpsStatus === 'denied' ? 'Izin lokasi ditolak' :
+                       'GPS tidak tersedia'}
                     </p>
-                    <p className="text-xs opacity-80">
-                      {gpsResult === 'pass' ? `Kamu ${gpsScenario === 'nearby' ? '34m' : '0m'} dari ${r.name}` :
-                       gpsResult === 'poor' ? 'Pindah ke area terbuka dan coba lagi ya' :
-                       'Sepertinya kamu terlalu jauh dari restoran ini'}
+                    <p className="text-xs opacity-80 mt-0.5">
+                      {gpsStatus === 'fail'
+                        ? `Kamu ${distance !== null ? formatDistance(distance) : '—'} dari ${r.name}. Pastikan kamu sudah sampai ya.`
+                        : gpsStatus === 'denied'
+                        ? 'Aktifkan izin lokasi di pengaturan browser, lalu coba lagi.'
+                        : 'GPS tidak bisa digunakan di perangkat ini.'}
                     </p>
                   </div>
                 </div>
@@ -222,195 +166,74 @@ export function VerificationScreen() {
                 <Button
                   fullWidth
                   onClick={handleCheckGPS}
-                  disabled={gpsChecking}
-                  variant={gpsResult === 'pass' ? 'secondary' : 'primary'}
+                  disabled={gpsStatus === 'checking'}
+                  variant={gpsStatus === 'fail' || gpsStatus === 'denied' || gpsStatus === 'unavailable' ? 'secondary' : 'primary'}
                 >
-                  {gpsChecking ? (
+                  {gpsStatus === 'checking' ? (
                     <span className="flex items-center gap-2">
                       <Loader2 className="w-4 h-4 animate-spin" />
                       Mengecek lokasi...
                     </span>
-                  ) : gpsResult ? 'Cek Ulang Lokasi' : 'Cek Lokasinya'}
+                  ) : (
+                    <span className="flex items-center gap-2">
+                      <Navigation className="w-4 h-4" />
+                      {gpsStatus === 'idle' ? 'Cek Lokasiku' : 'Cek Ulang Lokasi'}
+                    </span>
+                  )}
                 </Button>
 
-                {gpsResult === 'pass' && (
-                  <Button fullWidth onClick={handleProceed}>
-                    Lanjut ke QR Scan →
-                  </Button>
-                )}
-
-                {(gpsResult === 'fail' || gpsResult === 'poor') && (
+                {(gpsStatus === 'fail' || gpsStatus === 'denied' || gpsStatus === 'unavailable') && (
                   <>
-                    <p className="text-xs text-textSecondary text-center">Lokasi tidak bisa diverifikasi?</p>
+                    <p className="text-xs text-textSecondary text-center">Tidak bisa verifikasi lokasi?</p>
                     <Button fullWidth variant="secondary" onClick={handleJournalMode}>
                       <BookOpen className="w-4 h-4 mr-1.5" />
-                      Simpan sebagai Jurnal
+                      Simpan sebagai Jurnal Pribadi
                     </Button>
                   </>
                 )}
               </div>
             </Card>
+
+            {gpsStatus === 'idle' && (
+              <div className="flex items-start gap-2 bg-sky/10 border border-sky/30 rounded-xl p-3">
+                <AlertCircle className="w-4 h-4 text-sky-600 flex-shrink-0 mt-0.5" />
+                <p className="text-xs text-sky-800">
+                  Browser akan meminta izin akses lokasi. Pastikan kamu sudah di dalam atau dekat {r.name}.
+                </p>
+              </div>
+            )}
           </div>
-        )}
-
-        {/* QR Step */}
-        {step === 'qr' && (
-          <div className="space-y-4 animate-fade-in">
-            <Card className="p-4">
-              <div className="flex items-center gap-2 mb-4">
-                <div className="w-8 h-8 bg-primary-soft rounded-full flex items-center justify-center">
-                  <QrCode className="w-4 h-4 text-primary" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-semibold">Verifikasi QR Dinamis</h3>
-                  <p className="text-xs text-textSecondary">Langkah 2 dari 2 · GPS ✓ lulus</p>
-                </div>
-              </div>
-
-              <p className="text-xs text-textSecondary mb-4">
-                Scan QR code yang ada di {r.name}. Kodenya berubah setiap 15 menit untuk mencegah check-in palsu.
-              </p>
-
-              {/* QR Scanner mockup */}
-              <div className="relative mb-4 mx-auto w-48 h-48 rounded-2xl border-2 border-dashed border-primary/40 flex items-center justify-center bg-gray-50 overflow-hidden">
-                {qrScanning ? (
-                  <div className="flex flex-col items-center gap-2">
-                    <Loader2 className="w-8 h-8 text-primary animate-spin" />
-                    <span className="text-xs text-primary font-medium">Scanning...</span>
-                    <div className="absolute top-0 left-0 right-0 h-0.5 bg-primary/60 animate-bounce" style={{ animation: 'scan 1s ease-in-out infinite' }} />
-                  </div>
-                ) : qrResult === 'pass' ? (
-                  <div className="flex flex-col items-center gap-2 animate-bounce-in">
-                    <CheckCircle2 className="w-10 h-10 text-mint" />
-                    <span className="text-xs text-emerald-700 font-semibold">QR Valid!</span>
-                  </div>
-                ) : qrResult === 'fail' ? (
-                  <div className="flex flex-col items-center gap-2 animate-fade-in">
-                    <XCircle className="w-10 h-10 text-red-500" />
-                    <span className="text-xs text-red-600 font-semibold">QR Tidak Valid</span>
-                  </div>
-                ) : (
-                  <div className="flex flex-col items-center gap-2">
-                    <QrCode className="w-12 h-12 text-gray-300" />
-                    <span className="text-xs text-textSecondary">Arahkan ke QR code</span>
-                  </div>
-                )}
-                {/* Corner indicators */}
-                {!qrResult && !qrScanning && (
-                  <>
-                    <div className="absolute top-2 left-2 w-5 h-5 border-t-2 border-l-2 border-primary rounded-tl" />
-                    <div className="absolute top-2 right-2 w-5 h-5 border-t-2 border-r-2 border-primary rounded-tr" />
-                    <div className="absolute bottom-2 left-2 w-5 h-5 border-b-2 border-l-2 border-primary rounded-bl" />
-                    <div className="absolute bottom-2 right-2 w-5 h-5 border-b-2 border-r-2 border-primary rounded-br" />
-                  </>
-                )}
-              </div>
-
-              {/* Scenario selector */}
-              <div className="mb-4">
-                <p className="text-xs font-medium text-textSecondary mb-2">Skenario Uji:</p>
-                <div className="grid grid-cols-3 gap-2">
-                  {([
-                    { id: 'valid', label: 'QR Valid', color: 'emerald' },
-                    { id: 'expired', label: 'Kedaluwarsa', color: 'orange' },
-                    { id: 'invalid', label: 'Tidak Valid', color: 'red' },
-                  ] as { id: QRScenario; label: string; color: string }[]).map(s => (
-                    <button
-                      key={s.id}
-                      onClick={() => { setQrScenario(s.id); setQrResult(null); }}
-                      className={clsx(
-                        'py-2 px-2 rounded-xl text-xs font-medium border transition-all',
-                        qrScenario === s.id
-                          ? s.color === 'emerald' ? 'border-emerald-400 bg-emerald-50 text-emerald-700'
-                            : s.color === 'orange' ? 'border-orange-400 bg-orange-50 text-orange-700'
-                            : 'border-red-400 bg-red-50 text-red-700'
-                          : 'border-border text-textSecondary'
-                      )}
-                    >
-                      {s.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {qrResult && (
-                <div className={clsx(
-                  'flex items-center gap-2 p-3 rounded-xl mb-4 animate-fade-in',
-                  qrResult === 'pass' ? 'bg-mint/10 text-emerald-700' : 'bg-red-50 text-red-700'
-                )}>
-                  {qrResult === 'pass'
-                    ? <CheckCircle2 className="w-5 h-5 text-mint flex-shrink-0" />
-                    : <XCircle className="w-5 h-5 flex-shrink-0" />}
-                  <div>
-                    <p className="text-sm font-semibold">
-                      {qrResult === 'pass' ? 'QR berhasil terverifikasi!' : qrScenario === 'expired' ? 'QR code kedaluwarsa' : 'QR code tidak valid'}
-                    </p>
-                    <p className="text-xs opacity-80">
-                      {qrResult === 'pass' ? `Terverifikasi di ${r.name} · Token valid` :
-                       qrScenario === 'expired' ? 'Minta QR code baru ke staf ya' : 'QR ini bukan milik restoran ini'}
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              <div className="flex flex-col gap-2">
-                <Button
-                  fullWidth
-                  onClick={handleScanQR}
-                  disabled={qrScanning}
-                  variant={qrResult === 'pass' ? 'secondary' : 'primary'}
-                >
-                  {qrScanning ? (
-                    <span className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Memindai...</span>
-                  ) : qrResult ? 'Scan Ulang' : 'Simulasi Scan QR'}
-                </Button>
-
-                {qrResult === 'pass' && (
-                  <Button fullWidth onClick={handleProceed}>
-                    Mulai Sesi Kunjungan →
-                  </Button>
-                )}
-
-                {qrResult === 'fail' && (
-                  <Button fullWidth variant="secondary" onClick={handleJournalMode}>
-                    <BookOpen className="w-4 h-4 mr-1.5" />
-                    Simpan sebagai Jurnal
-                  </Button>
-                )}
-              </div>
-            </Card>
-          </div>
-        )}
-
-        {/* Session Step */}
-        {step === 'session' && (
+        ) : (
+          /* Session Step — GPS passed */
           <div className="space-y-4 animate-fade-in">
             <Card className="p-5">
               <div className="text-center mb-5">
-                <div className="w-16 h-16 bg-mint/15 rounded-full flex items-center justify-center mx-auto mb-3 animate-bounce-in">
+                <div className="w-16 h-16 bg-mint/15 rounded-full flex items-center justify-center mx-auto mb-3">
                   <CheckCircle2 className="w-9 h-9 text-mint" />
                 </div>
                 <h3 className="text-base font-bold text-textPrimary">Kunjungan Terverifikasi! 🎉</h3>
-                <p className="text-sm text-textSecondary mt-1">GPS & QR keduanya sudah oke!</p>
+                <p className="text-sm text-textSecondary mt-1">Lokasi GPS kamu sudah dikonfirmasi.</p>
               </div>
 
               <div className="bg-gray-50 rounded-xl p-4 mb-4 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-textSecondary">Restaurant</span>
+                  <span className="text-xs text-textSecondary">Restoran</span>
                   <span className="text-xs font-semibold">{r.name}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-textSecondary">Kunjungan dimulai</span>
-                  <span className="text-xs font-semibold">{new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-textSecondary">Status GPS</span>
-                  <span className="flex items-center gap-1 text-xs font-semibold text-emerald-600">
-                    <CheckCircle2 className="w-3 h-3" /> Lulus
+                  <span className="text-xs font-semibold">
+                    {new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-textSecondary">Status QR</span>
+                  <span className="text-xs text-textSecondary">Jarak terukur</span>
+                  <span className="text-xs font-semibold text-emerald-600">
+                    {distance !== null ? formatDistance(distance) : '—'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-textSecondary">Status GPS</span>
                   <span className="flex items-center gap-1 text-xs font-semibold text-emerald-600">
                     <CheckCircle2 className="w-3 h-3" /> Lulus
                   </span>
