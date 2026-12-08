@@ -17,6 +17,7 @@ interface AppState {
   selectedRestaurant: Restaurant | null;
   visitSession: VisitSession | null;
   currentDraft: Partial<Review> | null;
+  reviewMode: boolean;
   reviews: Review[];
   toasts: Toast[];
   user: typeof CURRENT_USER;
@@ -24,6 +25,7 @@ interface AppState {
 
 interface AppActions {
   navigate: (screen: Screen, restaurant?: Restaurant) => void;
+  setReviewMode: (active: boolean) => void;
   startVisit: (restaurant: Restaurant) => void;
   setVerificationStatus: (gpsVerified: boolean, qrVerified: boolean) => void;
   updateDraftImpression: (impression: FoodImpression) => void;
@@ -52,6 +54,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant | null>(null);
   const [visitSession, setVisitSession] = useState<VisitSession | null>(null);
   const [currentDraft, setCurrentDraft] = useState<Partial<Review> | null>(null);
+  const [reviewMode, setReviewMode] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [reviews, setReviews] = useState<Review[]>(() => {
     try {
@@ -204,6 +207,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       return idx >= 0 ? prev.map(r => r.id === review.id ? review : r) : [...prev, review];
     });
     setCurrentDraft(review);
+    setReviewMode(false);
     navigate('publish-success');
   }, [currentDraft, navigate]);
 
@@ -236,13 +240,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const discardDraft = useCallback(() => {
     setCurrentDraft(null);
     setVisitSession(null);
+    setReviewMode(false);
     navigate('home');
   }, [navigate]);
 
   return (
     <AppContext.Provider value={{
-      screen, selectedRestaurant, visitSession, currentDraft, reviews, toasts, user,
-      navigate, startVisit, setVerificationStatus,
+      screen, selectedRestaurant, visitSession, currentDraft, reviewMode, reviews, toasts, user,
+      navigate, setReviewMode, startVisit, setVerificationStatus,
       updateDraftImpression, updateDraftExperience, updateDraftNote,
       updateDraftOrder, updateDraftWait, updateDraftEnjoy, updateDraftLeave,
       finishVisit, saveDraftToJournal, publishReview,
