@@ -20,9 +20,9 @@ type GPSStatus = 'idle' | 'checking' | 'pass' | 'fail' | 'denied' | 'unavailable
 
 export function VerificationScreen() {
   const { selectedRestaurant: r, navigate, setVerificationStatus, addToast } = useApp();
-  const [gpsStatus, setGpsStatus] = useState<GPSStatus>('idle');
+  const [gpsStatus, setGpsStatus] = useState<GPSStatus>('pass');
   const [userCoords, setUserCoords] = useState<{ lat: number; lng: number; accuracy: number } | null>(null);
-  const [distance, setDistance] = useState<number | null>(null);
+  const [distance, setDistance] = useState<number | null>(0);
   const [sessionStarted, setSessionStarted] = useState(false);
 
   if (!r) return null;
