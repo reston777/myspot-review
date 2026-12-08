@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { Search, MapPin, Star, ChevronRight, Bell, Flame, CheckCircle2 } from 'lucide-react';
+import { useState, useMemo } from 'react';
+import { Search, MapPin, Star, ChevronRight, Flame, CheckCircle2, Navigation, Loader2 } from 'lucide-react';
+import { clsx } from 'clsx';
 import { useApp } from '../store/AppContext';
 import { RESTAURANTS } from '../data/restaurants';
 import { PUBLIC_REVIEWS } from '../data/reviews';
@@ -12,17 +13,43 @@ const REACTIONS: Record<string, string> = {
 const CITIES = ['Semua', 'Jakarta', 'Bandung'] as const;
 type City = typeof CITIES[number];
 
+function haversineDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const R = 6371000;
+  const φ1 = (lat1 * Math.PI) / 180;
+  const φ2 = (lat2 * Math.PI) / 180;
+  const Δφ = ((lat2 - lat1) * Math.PI) / 180;
+  const Δλ = ((lon2 - lon1) * Math.PI) / 180;
+  const a = Math.sin(Δφ / 2) ** 2 + Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function formatDistance(meters: number): string {
+  return meters < 1000 ? `${Math.round(meters)} m` : `${(meters / 1000).toFixed(1)} km`;
+}
+
 export function HomeScreen() {
-  const { navigate, user, getJournalReviews } = useApp();
+  const { navigate, user, getJournalReviews, userLocation, locationStatus, requestUserLocation } = useApp();
   const [search, setSearch] = useState('');
   const [city, setCity] = useState<City>('Jakarta');
   const [showAll, setShowAll] = useState(false);
+
+  const locationActive = locationStatus === 'granted' && userLocation !== null;
 
   const reviewedIds = new Set(
     getJournalReviews()
       .filter(rv => !rv.isDraft)
       .map(rv => rv.restaurantId)
   );
+
+  // Real distance map when location is active
+  const distanceMap = useMemo(() => {
+    if (!locationActive || !userLocation) return null;
+    const map = new Map<string, number>();
+    for (const r of RESTAURANTS) {
+      map.set(r.id, haversineDistance(userLocation.lat, userLocation.lng, r.lat, r.lng));
+    }
+    return map;
+  }, [locationActive, userLocation]);
 
   const byCity = city === 'Semua'
     ? RESTAURANTS
@@ -35,8 +62,14 @@ export function HomeScreen() {
       )
     : byCity;
 
+  // Sort by real distance when location active
+  const sorted = useMemo(() => {
+    if (!distanceMap) return filtered;
+    return [...filtered].sort((a, b) => (distanceMap.get(a.id) ?? Infinity) - (distanceMap.get(b.id) ?? Infinity));
+  }, [filtered, distanceMap]);
+
   const LIMIT = 20;
-  const displayed = showAll ? filtered : filtered.slice(0, LIMIT);
+  const displayed = showAll ? sorted : sorted.slice(0, LIMIT);
 
   const recentReviews = PUBLIC_REVIEWS.slice(0, 4);
 
@@ -53,8 +86,33 @@ export function HomeScreen() {
             <p className="text-xs text-textSecondary font-medium">Lagi mau makan di mana nih?</p>
           </div>
           <div className="flex items-center gap-2.5">
-            <button className="w-10 h-10 rounded-full bg-primary-soft flex items-center justify-center">
-              <Bell className="w-4.5 h-4.5 text-primary" style={{ width: '1.1rem', height: '1.1rem' }} />
+            {/* Location indicator */}
+            <button
+              onClick={locationActive ? undefined : requestUserLocation}
+              className={clsx(
+                'flex items-center gap-1.5 h-9 px-3 rounded-full text-xs font-semibold transition-all',
+                locationStatus === 'requesting'
+                  ? 'bg-primary-soft text-primary'
+                  : locationActive
+                  ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
+                  : locationStatus === 'denied'
+                  ? 'bg-red-50 text-red-500 ring-1 ring-red-200'
+                  : 'bg-gray-100 text-textSecondary'
+              )}
+              title={
+                locationActive ? 'Lokasi aktif' :
+                locationStatus === 'denied' ? 'Izin lokasi ditolak' :
+                locationStatus === 'requesting' ? 'Mengecek lokasi...' :
+                'Aktifkan lokasi'
+              }
+            >
+              {locationStatus === 'requesting'
+                ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                : <Navigation className={clsx('w-3.5 h-3.5', locationActive ? 'fill-emerald-600' : '')} />
+              }
+              <span className="hidden sm:inline">
+                {locationActive ? 'Lokasi aktif' : locationStatus === 'denied' ? 'Ditolak' : 'Lokasi'}
+              </span>
             </button>
             <button
               onClick={() => navigate('profile')}
@@ -127,7 +185,7 @@ export function HomeScreen() {
                 {search ? 'Hasil Pencarian' : 'Jelajahi'}
               </p>
               <h2 className="text-xl font-bold text-textPrimary leading-none">
-                {search ? `"${search}"` : 'Restoran Terdekat'}
+                {search ? `"${search}"` : locationActive ? 'Terdekat dari Lokasiku' : 'Restoran Terdekat'}
               </h2>
             </div>
             {!search && !showAll && filtered.length > LIMIT && (
@@ -175,7 +233,9 @@ export function HomeScreen() {
                     </div>
                     <div className="flex items-center gap-1 mt-1.5">
                       <MapPin className="w-3 h-3 text-textSecondary flex-shrink-0" />
-                      <span className="text-xs text-textSecondary truncate">{r.distance} · {r.address.split(',')[0]}</span>
+                      <span className="text-xs text-textSecondary truncate">
+                        {distanceMap ? formatDistance(distanceMap.get(r.id) ?? 0) : r.distance} · {r.address.split(',')[0]}
+                      </span>
                     </div>
                   </div>
                 </div>

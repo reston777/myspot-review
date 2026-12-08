@@ -12,12 +12,22 @@ interface Toast {
   type: 'success' | 'error' | 'info';
 }
 
+export type LocationStatus = 'idle' | 'requesting' | 'granted' | 'denied' | 'unavailable';
+
+export interface UserLocation {
+  lat: number;
+  lng: number;
+  accuracy: number;
+}
+
 interface AppState {
   screen: Screen;
   selectedRestaurant: Restaurant | null;
   visitSession: VisitSession | null;
   currentDraft: Partial<Review> | null;
   reviewMode: boolean;
+  userLocation: UserLocation | null;
+  locationStatus: LocationStatus;
   reviews: Review[];
   toasts: Toast[];
   user: typeof CURRENT_USER;
@@ -26,6 +36,7 @@ interface AppState {
 interface AppActions {
   navigate: (screen: Screen, restaurant?: Restaurant) => void;
   setReviewMode: (active: boolean) => void;
+  requestUserLocation: () => void;
   startVisit: (restaurant: Restaurant) => void;
   setVerificationStatus: (gpsVerified: boolean, qrVerified: boolean) => void;
   updateDraftImpression: (impression: FoodImpression) => void;
@@ -55,6 +66,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [visitSession, setVisitSession] = useState<VisitSession | null>(null);
   const [currentDraft, setCurrentDraft] = useState<Partial<Review> | null>(null);
   const [reviewMode, setReviewMode] = useState(false);
+  const [userLocation, setUserLocation] = useState<UserLocation | null>(null);
+  const [locationStatus, setLocationStatus] = useState<LocationStatus>('idle');
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [reviews, setReviews] = useState<Review[]>(() => {
     try {
@@ -78,6 +91,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (restaurant) setSelectedRestaurant(restaurant);
     setScreen(s);
     window.scrollTo(0, 0);
+  }, []);
+
+  const requestUserLocation = useCallback(() => {
+    if (!navigator.geolocation) { setLocationStatus('unavailable'); return; }
+    setLocationStatus('requesting');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy });
+        setLocationStatus('granted');
+      },
+      (err) => {
+        setLocationStatus(err.code === err.PERMISSION_DENIED ? 'denied' : 'unavailable');
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+    );
   }, []);
 
   const startVisit = useCallback((restaurant: Restaurant) => {
@@ -246,8 +274,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AppContext.Provider value={{
-      screen, selectedRestaurant, visitSession, currentDraft, reviewMode, reviews, toasts, user,
-      navigate, setReviewMode, startVisit, setVerificationStatus,
+      screen, selectedRestaurant, visitSession, currentDraft, reviewMode,
+      userLocation, locationStatus, reviews, toasts, user,
+      navigate, setReviewMode, requestUserLocation, startVisit, setVerificationStatus,
       updateDraftImpression, updateDraftExperience, updateDraftNote,
       updateDraftOrder, updateDraftWait, updateDraftEnjoy, updateDraftLeave,
       finishVisit, saveDraftToJournal, publishReview,
