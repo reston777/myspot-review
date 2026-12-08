@@ -9,9 +9,14 @@ const REACTIONS: Record<string, string> = {
   amazing: '🤩', yummy: '😋', good: '🙂', okay: '😐'
 };
 
+const CITIES = ['Semua', 'Jakarta', 'Bandung'] as const;
+type City = typeof CITIES[number];
+
 export function HomeScreen() {
   const { navigate, user, getJournalReviews } = useApp();
   const [search, setSearch] = useState('');
+  const [city, setCity] = useState<City>('Jakarta');
+  const [showAll, setShowAll] = useState(false);
 
   const reviewedIds = new Set(
     getJournalReviews()
@@ -19,12 +24,19 @@ export function HomeScreen() {
       .map(rv => rv.restaurantId)
   );
 
+  const byCity = city === 'Semua'
+    ? RESTAURANTS
+    : RESTAURANTS.filter(r => !r.city || r.city === city);
+
   const filtered = search
-    ? RESTAURANTS.filter(r =>
+    ? byCity.filter(r =>
         r.name.toLowerCase().includes(search.toLowerCase()) ||
         r.cuisine.toLowerCase().includes(search.toLowerCase())
       )
-    : RESTAURANTS;
+    : byCity;
+
+  const LIMIT = 20;
+  const displayed = showAll ? filtered : filtered.slice(0, LIMIT);
 
   const recentReviews = PUBLIC_REVIEWS.slice(0, 4);
 
@@ -58,10 +70,26 @@ export function HomeScreen() {
           <input
             type="text"
             value={search}
-            onChange={e => setSearch(e.target.value)}
+            onChange={e => { setSearch(e.target.value); setShowAll(false); }}
             placeholder="Cari restoran, masakan..."
             className="w-full pl-11 pr-4 py-3.5 bg-gray-50 border border-border rounded-2xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary/60 focus:bg-white transition-all"
           />
+        </div>
+        {/* City filter */}
+        <div className="flex gap-2 mt-3">
+          {CITIES.map(c => (
+            <button
+              key={c}
+              onClick={() => { setCity(c); setShowAll(false); }}
+              className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
+                city === c
+                  ? 'bg-primary text-white shadow-sm'
+                  : 'bg-gray-100 text-textSecondary hover:bg-gray-200'
+              }`}
+            >
+              {c}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -102,14 +130,17 @@ export function HomeScreen() {
                 {search ? `"${search}"` : 'Restoran Terdekat'}
               </h2>
             </div>
-            {!search && (
-              <button className="text-xs text-primary font-semibold flex items-center gap-0.5 bg-primary-soft px-3 py-1.5 rounded-full">
+            {!search && !showAll && filtered.length > LIMIT && (
+              <button
+                onClick={() => setShowAll(true)}
+                className="text-xs text-primary font-semibold flex items-center gap-0.5 bg-primary-soft px-3 py-1.5 rounded-full"
+              >
                 Lihat semua <ChevronRight className="w-3 h-3" />
               </button>
             )}
           </div>
           <div className="space-y-3">
-            {filtered.map(r => (
+            {displayed.map(r => (
               <Card key={r.id} hover onClick={() => navigate('restaurant-detail', r)} className="overflow-hidden">
                 <div className="flex gap-3.5 p-3.5">
                   <div className="relative flex-shrink-0">
@@ -155,6 +186,14 @@ export function HomeScreen() {
                 <span className="text-3xl block mb-3">🔍</span>
                 Restoran "{search}" tidak ditemukan
               </div>
+            )}
+            {!showAll && filtered.length > LIMIT && (
+              <button
+                onClick={() => setShowAll(true)}
+                className="w-full py-3 text-sm font-semibold text-primary bg-primary-soft rounded-2xl active:scale-[0.98] transition-transform"
+              >
+                Lihat semua {filtered.length} restoran di {city} →
+              </button>
             )}
           </div>
         </section>

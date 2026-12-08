@@ -1,6 +1,7 @@
 import type { Restaurant } from '../types';
+import { OSM_RESTAURANTS } from './osmRestaurants';
 
-export const RESTAURANTS: Restaurant[] = [
+const SEED_RESTAURANTS: Restaurant[] = [
   {
     id: 'r1',
     name: 'Nusantara Kitchen',
@@ -92,5 +93,7 @@ export const RESTAURANTS: Restaurant[] = [
     openHours: '08:00 – 21:00',
   },
 ];
+
+export const RESTAURANTS: Restaurant[] = [...SEED_RESTAURANTS, ...OSM_RESTAURANTS];
 
 export const getRestaurantById = (id: string) => RESTAURANTS.find(r => r.id === id);
