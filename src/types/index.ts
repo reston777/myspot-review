@@ -22,6 +22,7 @@ export interface Restaurant {
   };
   highlights: string[];
   openHours: string;
+  city?: string;
 }
 
 export type Reaction = 'amazing' | 'yummy' | 'good' | 'okay' | 'not-for-me';
