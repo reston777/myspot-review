@@ -13,6 +13,9 @@ const NAV_ITEMS: { screen: Screen; label: string; icon: React.FC<{ className?: s
 export function BottomNav() {
   const { screen, navigate, selectedRestaurant, startVisit, getJournalReviews } = useApp();
 
+  const REVIEW_SCREENS: Screen[] = ['restaurant-detail', 'verification', 'arrive', 'order', 'wait', 'bite-to-rate', 'enjoy', 'leave', 'restaurant-review', 'review-summary', 'dining-story', 'publish-success'];
+  const reviewActive = REVIEW_SCREENS.includes(screen);
+
   const handleReviewPress = () => {
     if (screen === 'restaurant-detail' && selectedRestaurant) {
       const alreadyReviewed = getJournalReviews().some(rv => rv.restaurantId === selectedRestaurant.id && !rv.isDraft);
@@ -38,11 +41,14 @@ export function BottomNav() {
         {/* Center CTA */}
         <button
           onClick={handleReviewPress}
-          className="flex flex-col items-center gap-1 px-4 py-1 min-w-[44px] transition-colors text-primary"
+          className={clsx(
+            'flex flex-col items-center gap-1 px-4 py-1 min-w-[44px] transition-colors',
+            reviewActive ? 'text-primary' : 'text-textSecondary'
+          )}
           aria-label="Start Review"
         >
-          <PlusCircle className="w-5 h-5 stroke-[2.5]" />
-          <span className="text-[10px] font-semibold">Review!</span>
+          <PlusCircle className={clsx('w-5 h-5', reviewActive && 'stroke-[2.5]')} />
+          <span className={clsx('text-[10px]', reviewActive ? 'font-semibold' : 'font-medium')}>Review!</span>
         </button>
 
         {NAV_ITEMS.slice(2).map(item => (
