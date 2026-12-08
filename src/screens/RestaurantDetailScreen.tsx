@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowLeft, MapPin, Clock, Star, ChevronRight, MessageSquare, Zap, CheckCircle2, BookOpen } from 'lucide-react';
 import { useApp } from '../store/AppContext';
 import { getReviewsByRestaurant } from '../data/reviews';
-import { Card, Badge, RatingStars, VerifiedBadge, Button } from '../components/ui';
+import { Card, RatingStars, VerifiedBadge, Button } from '../components/ui';
 
 const REACTIONS: Record<string, string> = {
   amazing: '🤩', yummy: '😋', good: '🙂', okay: '😐'
@@ -47,13 +47,13 @@ function getAggregatedInsights(reviews: ReturnType<typeof getReviewsByRestaurant
     .map(([tag]) => TASTE_TAG_LABELS[tag] ?? tag.replace('-', ' '));
 
   // Service: how many gave ≥4 stars
-  const highService = reviews.filter(r => r.experience.service >= 4).length;
+  const highService = reviews.filter(r => (r.experience.service ?? 0) >= 4).length;
   const serviceInsights = highService > 0
     ? [`${highService} dari ${reviews.length} reviewer puas`]
     : [];
 
   // Ambience: how many gave ≥4 stars
-  const highAmbience = reviews.filter(r => r.experience.ambience >= 4).length;
+  const highAmbience = reviews.filter(r => (r.experience.ambience ?? 0) >= 4).length;
   const ambienceInsights = highAmbience > 0
     ? [`${highAmbience} dari ${reviews.length} reviewer suka suasana`]
     : [];

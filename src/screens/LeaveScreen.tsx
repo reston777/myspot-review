@@ -91,7 +91,7 @@ export function LeaveScreen() {
         </button>
 
         <div className="flex gap-1 mb-4">
-          {['Pesan', 'Nunggu', 'Makanan', 'Suasana', 'Pulang'].map((s, i) => (
+          {['Pesan', 'Nunggu', 'Makanan', 'Suasana', 'Pulang'].map((s) => (
             <div key={s} className={clsx('h-1 rounded-full flex-1 bg-primary')} />
           ))}
         </div>

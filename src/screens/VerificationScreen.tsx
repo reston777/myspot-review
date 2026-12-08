@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { ArrowLeft, MapPin, CheckCircle2, XCircle, AlertCircle, Zap, BookOpen, Loader2, Navigation } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useApp } from '../store/AppContext';
@@ -121,9 +121,7 @@ export function VerificationScreen() {
                     </div>
                     <div className="flex justify-between">
                       <span>Jarak</span>
-                      <span className={clsx(
-                        gpsStatus === 'pass' ? 'text-emerald-600' : 'text-red-500'
-                      )}>
+                      <span className="text-red-500">
                         {distance !== null ? formatDistance(distance) : '—'}
                       </span>
                     </div>

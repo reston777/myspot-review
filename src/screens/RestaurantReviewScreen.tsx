@@ -156,7 +156,7 @@ export function RestaurantReviewScreen() {
             <div className="flex flex-wrap gap-1.5">
               {currentDraft.foodImpressions.map((imp, i) => (
                 <span key={i} className="text-xs bg-white px-2.5 py-1 rounded-full text-textPrimary font-medium border border-border">
-                  {imp.reaction && { amazing: '🤩', yummy: '😋', good: '🙂', okay: '😐' }[imp.reaction]}
+                  {imp.reaction && ({ amazing: '🤩', yummy: '😋', good: '🙂', okay: '😐' } as Record<string, string>)[imp.reaction]}
                   {imp.score && ` ★${imp.score}`}
                 </span>
               ))}
