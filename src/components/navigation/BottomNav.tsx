@@ -34,7 +34,7 @@ export function BottomNav() {
     <nav className="fixed bottom-0 left-0 right-0 z-30 bg-surface border-t border-border shadow-nav pb-safe">
       <div className="max-w-lg mx-auto flex items-center justify-around px-4 py-2">
         {NAV_ITEMS.slice(0, 2).map(item => (
-          <NavBtn key={item.screen} item={item} active={screen === item.screen} />
+          <NavBtn key={item.screen} item={item} active={!reviewActive && screen === item.screen} />
         ))}
 
         <NavBtn
@@ -44,7 +44,7 @@ export function BottomNav() {
         />
 
         {NAV_ITEMS.slice(2).map(item => (
-          <NavBtn key={item.screen} item={item} active={screen === item.screen} />
+          <NavBtn key={item.screen} item={item} active={!reviewActive && screen === item.screen} />
         ))}
       </div>
     </nav>
