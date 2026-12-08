@@ -1,0 +1,61 @@
+import { AppProvider, useApp } from './store/AppContext';
+import { BottomNav } from './components/navigation/BottomNav';
+import { ToastContainer } from './components/ui';
+import { HomeScreen } from './screens/HomeScreen';
+import { RestaurantDetailScreen } from './screens/RestaurantDetailScreen';
+import { VerificationScreen } from './screens/VerificationScreen';
+import { ArriveScreen } from './screens/ArriveScreen';
+import { OrderScreen } from './screens/OrderScreen';
+import { WaitScreen } from './screens/WaitScreen';
+import { BiteToRateScreen } from './screens/BiteToRateScreen';
+import { EnjoyScreen } from './screens/EnjoyScreen';
+import { RestaurantReviewScreen } from './screens/RestaurantReviewScreen';
+import { LeaveScreen } from './screens/LeaveScreen';
+import { DiningStoryScreen } from './screens/DiningStoryScreen';
+import { ReviewSummaryScreen } from './screens/ReviewSummaryScreen';
+import { PublishSuccessScreen } from './screens/PublishSuccessScreen';
+import { JournalScreen } from './screens/JournalScreen';
+import { ProfileScreen } from './screens/ProfileScreen';
+
+const SHOW_NAV = ['home', 'journal', 'profile'];
+
+function AppInner() {
+  const { screen, toasts, removeToast } = useApp();
+
+  const renderScreen = () => {
+    switch (screen) {
+      case 'home': return <HomeScreen />;
+      case 'restaurant-detail': return <RestaurantDetailScreen />;
+      case 'verification': return <VerificationScreen />;
+      case 'arrive': return <ArriveScreen />;
+      case 'order': return <OrderScreen />;
+      case 'wait': return <WaitScreen />;
+      case 'bite-to-rate': return <BiteToRateScreen />;
+      case 'enjoy': return <EnjoyScreen />;
+      case 'restaurant-review': return <RestaurantReviewScreen />;
+      case 'leave': return <LeaveScreen />;
+      case 'dining-story': return <DiningStoryScreen />;
+      case 'review-summary': return <ReviewSummaryScreen />;
+      case 'publish-success': return <PublishSuccessScreen />;
+      case 'journal': return <JournalScreen />;
+      case 'profile': return <ProfileScreen />;
+      default: return <HomeScreen />;
+    }
+  };
+
+  return (
+    <div className="max-w-lg mx-auto relative min-h-screen bg-bg">
+      <ToastContainer toasts={toasts} onRemove={removeToast} />
+      {renderScreen()}
+      {SHOW_NAV.includes(screen) && <BottomNav />}
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <AppProvider>
+      <AppInner />
+    </AppProvider>
+  );
+}

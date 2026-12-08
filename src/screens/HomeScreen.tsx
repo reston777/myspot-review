@@ -1,0 +1,238 @@
+import { useState } from 'react';
+import { Search, MapPin, Star, ChevronRight, Bell, Flame, CheckCircle2 } from 'lucide-react';
+import { useApp } from '../store/AppContext';
+import { RESTAURANTS } from '../data/restaurants';
+import { PUBLIC_REVIEWS } from '../data/reviews';
+import { Card, Badge, RatingStars, VerifiedBadge } from '../components/ui';
+
+const REACTIONS: Record<string, string> = {
+  amazing: '🤩', yummy: '😋', good: '🙂', okay: '😐'
+};
+
+export function HomeScreen() {
+  const { navigate, user, getJournalReviews } = useApp();
+  const [search, setSearch] = useState('');
+
+  const reviewedIds = new Set(
+    getJournalReviews()
+      .filter(rv => !rv.isDraft)
+      .map(rv => rv.restaurantId)
+  );
+
+  const filtered = search
+    ? RESTAURANTS.filter(r =>
+        r.name.toLowerCase().includes(search.toLowerCase()) ||
+        r.cuisine.toLowerCase().includes(search.toLowerCase())
+      )
+    : RESTAURANTS;
+
+  const recentReviews = PUBLIC_REVIEWS.slice(0, 4);
+
+  return (
+    <div className="min-h-screen bg-bg pb-28">
+      {/* Header */}
+      <div className="bg-surface/95 backdrop-blur-md px-5 pt-14 pb-4 sticky top-0 z-20 border-b border-border/60">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <div className="flex items-center gap-2 mb-0.5">
+              <span className="text-2xl font-extrabold tracking-tight text-primary">myspot</span>
+              <span className="text-[10px] bg-primary text-white px-2 py-0.5 rounded-full font-bold uppercase tracking-wide">review</span>
+            </div>
+            <p className="text-xs text-textSecondary font-medium">Lagi mau makan di mana nih?</p>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <button className="w-10 h-10 rounded-full bg-primary-soft flex items-center justify-center">
+              <Bell className="w-4.5 h-4.5 text-primary" style={{ width: '1.1rem', height: '1.1rem' }} />
+            </button>
+            <button
+              onClick={() => navigate('profile')}
+              className="w-10 h-10 rounded-full overflow-hidden ring-2 ring-primary ring-offset-1"
+            >
+              <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
+            </button>
+          </div>
+        </div>
+        {/* Search */}
+        <div className="relative">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-textSecondary" />
+          <input
+            type="text"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder="Cari restoran, masakan..."
+            className="w-full pl-11 pr-4 py-3.5 bg-gray-50 border border-border rounded-2xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary/60 focus:bg-white transition-all"
+          />
+        </div>
+      </div>
+
+      <div className="px-5 pt-5 pb-4 space-y-7">
+        {/* Hero Banner */}
+        {!search && (
+          <div className="bg-gradient-to-br from-primary via-purple-600 to-berry rounded-3xl p-6 text-white relative overflow-hidden shadow-feature">
+            {/* decorative circles */}
+            <div className="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/10" />
+            <div className="absolute -right-2 bottom-6 w-20 h-20 rounded-full bg-white/8" />
+            <div className="absolute right-16 top-4 w-10 h-10 rounded-full bg-white/12" />
+            <div className="relative">
+              <span className="inline-block text-xs font-bold bg-white/20 px-3 py-1 rounded-full mb-3 tracking-wide uppercase">
+                Mulai petualangan kulinermu
+              </span>
+              <h2 className="text-[1.6rem] font-extrabold leading-tight mb-4">
+                Review makananmu.<br/>Bantu teman pilih tempat makan!
+              </h2>
+              <button
+                onClick={() => navigate('restaurant-detail', RESTAURANTS[0])}
+                className="inline-flex items-center gap-2 bg-white text-primary px-5 py-2.5 rounded-full text-sm font-bold active:scale-95 transition-transform shadow-sm"
+              >
+                <Flame className="w-4 h-4" />
+                Yuk Review!
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Nearby Restaurants */}
+        <section>
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <p className="text-[10px] font-bold text-primary uppercase tracking-widest mb-0.5">
+                {search ? 'Hasil Pencarian' : 'Jelajahi'}
+              </p>
+              <h2 className="text-xl font-bold text-textPrimary leading-none">
+                {search ? `"${search}"` : 'Restoran Terdekat'}
+              </h2>
+            </div>
+            {!search && (
+              <button className="text-xs text-primary font-semibold flex items-center gap-0.5 bg-primary-soft px-3 py-1.5 rounded-full">
+                Lihat semua <ChevronRight className="w-3 h-3" />
+              </button>
+            )}
+          </div>
+          <div className="space-y-3">
+            {filtered.map(r => (
+              <Card key={r.id} hover onClick={() => navigate('restaurant-detail', r)} className="overflow-hidden">
+                <div className="flex gap-3.5 p-3.5">
+                  <div className="relative flex-shrink-0">
+                    <img
+                      src={r.image}
+                      alt={r.name}
+                      className="w-[76px] h-[76px] rounded-xl object-cover"
+                    />
+                    {reviewedIds.has(r.id) && (
+                      <div className="absolute -top-1.5 -right-1.5 bg-mint text-white text-[9px] font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-sm ring-2 ring-surface">
+                        <CheckCircle2 className="w-3 h-3" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0 py-0.5">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <h3 className="font-bold text-[0.9rem] text-textPrimary truncate leading-snug">{r.name}</h3>
+                      {reviewedIds.has(r.id) && (
+                        <span className="text-[10px] font-semibold text-emerald-600 flex items-center gap-0.5 flex-shrink-0">
+                          <CheckCircle2 className="w-3 h-3" /> Sudah Review
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1.5 mt-1">
+                      <Badge variant="cuisine">{r.cuisine}</Badge>
+                      <span className="text-xs text-textSecondary font-medium">{r.priceRange}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 mt-1.5">
+                      <RatingStars rating={r.rating} />
+                      <span className="text-xs font-bold text-textPrimary">{r.rating}</span>
+                      <span className="text-xs text-textSecondary">({r.reviewCount})</span>
+                    </div>
+                    <div className="flex items-center gap-1 mt-1.5">
+                      <MapPin className="w-3 h-3 text-textSecondary flex-shrink-0" />
+                      <span className="text-xs text-textSecondary truncate">{r.distance} · {r.address.split(',')[0]}</span>
+                    </div>
+                  </div>
+                </div>
+              </Card>
+            ))}
+            {filtered.length === 0 && (
+              <div className="text-center py-10 text-textSecondary text-sm">
+                <span className="text-3xl block mb-3">🔍</span>
+                Restoran "{search}" tidak ditemukan
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Popular This Week */}
+        {!search && (
+          <section>
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <p className="text-[10px] font-bold text-coral uppercase tracking-widest mb-0.5">Lagi Hits</p>
+                <h2 className="text-xl font-bold text-textPrimary leading-none">Populer Minggu Ini</h2>
+              </div>
+            </div>
+            <div className="flex gap-3 overflow-x-auto scrollbar-hide -mx-5 px-5 pb-1">
+              {RESTAURANTS.sort((a,b) => b.reviewCount - a.reviewCount).slice(0, 4).map(r => (
+                <div
+                  key={r.id}
+                  onClick={() => navigate('restaurant-detail', r)}
+                  className="flex-shrink-0 w-44 bg-surface rounded-2xl shadow-card border border-border/40 overflow-hidden cursor-pointer active:scale-[0.98] transition-transform"
+                >
+                  <div className="relative">
+                    <img src={r.image} alt={r.name} className="w-full h-[110px] object-cover" />
+                    <div className="absolute bottom-2 right-2 bg-black/60 backdrop-blur-sm text-white px-2 py-0.5 rounded-full flex items-center gap-1">
+                      <Star className="w-2.5 h-2.5 text-mango fill-mango" />
+                      <span className="text-[10px] font-bold">{r.rating}</span>
+                    </div>
+                    {reviewedIds.has(r.id) && (
+                      <div className="absolute top-2 left-2 bg-mint/90 backdrop-blur-sm text-white text-[9px] font-bold px-2 py-0.5 rounded-full flex items-center gap-0.5">
+                        <CheckCircle2 className="w-2.5 h-2.5" /> Sudah Review
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-3">
+                    <h3 className="font-bold text-xs text-textPrimary truncate leading-snug">{r.name}</h3>
+                    <p className="text-[10px] text-textSecondary mt-0.5">{r.cuisine} · {r.priceRange}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Recent Community Reviews */}
+        {!search && (
+          <section className="pb-2">
+            <div className="mb-4">
+              <p className="text-[10px] font-bold text-sky uppercase tracking-widest mb-0.5">Komunitas</p>
+              <h2 className="text-xl font-bold text-textPrimary leading-none">Kata Teman-teman</h2>
+            </div>
+            <div className="space-y-3">
+              {recentReviews.map(review => {
+                const restaurant = RESTAURANTS.find(r => r.id === review.restaurantId);
+                return (
+                  <Card key={review.id} hover onClick={() => navigate('restaurant-detail', restaurant)} className="p-4">
+                    <div className="flex items-start gap-3">
+                      <img src={review.userAvatar} alt={review.userName} className="w-9 h-9 rounded-full object-cover flex-shrink-0 ring-1 ring-border" />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-sm font-bold text-textPrimary">{review.userName}</span>
+                          <VerifiedBadge status={review.verificationStatus} />
+                        </div>
+                        <div className="flex items-center gap-1.5 mt-0.5">
+                          <span className="text-xs text-textSecondary font-medium">{restaurant?.name}</span>
+                          {review.reaction && <span className="text-sm">{REACTIONS[review.reaction]}</span>}
+                        </div>
+                        <p className="text-xs text-textSecondary mt-1.5 leading-relaxed line-clamp-2">{review.note}</p>
+                        {review.photos[0] && (
+                          <img src={review.photos[0]} alt="" className="mt-2.5 w-full h-24 object-cover rounded-xl" />
+                        )}
+                      </div>
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}
