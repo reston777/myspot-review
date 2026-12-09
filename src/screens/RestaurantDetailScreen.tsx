@@ -544,7 +544,7 @@ export function RestaurantDetailScreen() {
         <div>
           <div className="mb-3">
             <p className="text-[10px] font-bold text-textSecondary uppercase tracking-widest mb-0.5">Yang bikin jatuh cinta</p>
-            <h3 className="text-base font-bold text-textPrimary">Keunggulan</h3>
+            <h3 className="text-base font-bold text-textPrimary">Keunggulan ({r.highlights.length})</h3>
           </div>
           <div className="flex flex-wrap gap-2">
             {r.highlights.map(h => (
