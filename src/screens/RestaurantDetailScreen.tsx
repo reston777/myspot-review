@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, MapPin, Clock, Star, ChevronRight, MessageSquare, Zap, CheckCircle2, BookOpen, Navigation } from 'lucide-react';
+import { ArrowLeft, MapPin, Clock, Star, ChevronRight, MessageSquare, Navigation } from 'lucide-react';
 import { useApp } from '../store/AppContext';
 import { getReviewsByRestaurant } from '../data/reviews';
 import { Card, RatingStars, VerifiedBadge, Button } from '../components/ui';
@@ -317,7 +317,7 @@ function CommunityJourneyCard({ restaurantId }: { restaurantId: string }) {
 }
 
 export function RestaurantDetailScreen() {
-  const { selectedRestaurant: r, navigate, startVisit, getJournalReviews, userLocation } = useApp();
+  const { selectedRestaurant: r, navigate, getJournalReviews, userLocation } = useApp();
   const [showAllReviews, setShowAllReviews] = useState(false);
   const [showMap, setShowMap] = useState(false);
 
@@ -331,8 +331,6 @@ export function RestaurantDetailScreen() {
 
   const allUserReviews = getJournalReviews();
   const userReviewsForRestaurant = allUserReviews.filter(rv => rv.restaurantId === r.id && !rv.isDraft);
-  const alreadyReviewed = userReviewsForRestaurant.length > 0;
-
   const communityStats = getCommunityJourneyStats(r.id);
   const ratings = computeRatings(userReviewsForRestaurant, communityStats, r.ratings);
   const journeyInsights = computeJourneyInsights(userReviewsForRestaurant, publicReviews);
@@ -609,33 +607,6 @@ export function RestaurantDetailScreen() {
         </div>
       </div>
 
-      {/* Sticky CTA */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 bg-surface/95 backdrop-blur-md border-t border-border/60 px-5 py-4 pb-safe">
-        {alreadyReviewed ? (
-          <button
-            onClick={() => navigate('journal')}
-            className="w-full flex items-center justify-between gap-3 py-3.5 px-4 bg-mint/10 border border-mint/30 rounded-2xl active:scale-[0.98] transition-transform"
-          >
-            <div className="flex items-center gap-2.5">
-              <CheckCircle2 className="w-5 h-5 text-mint flex-shrink-0" />
-              <span className="font-semibold text-sm text-emerald-700">Kamu sudah pernah review di sini!</span>
-            </div>
-            <div className="flex items-center gap-1 text-xs text-primary font-semibold flex-shrink-0">
-              <BookOpen className="w-3.5 h-3.5" /> Jurnal
-            </div>
-          </button>
-        ) : (
-          <Button
-            size="lg"
-            fullWidth
-            onClick={() => startVisit(r)}
-            className="gap-2 shadow-feature"
-          >
-            <Zap className="w-5 h-5" />
-            Review di {r.name} Sekarang!
-          </Button>
-        )}
-      </div>
     </div>
     </>
   );
