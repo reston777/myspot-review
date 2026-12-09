@@ -74,7 +74,7 @@ export function HomeScreen() {
   const recentReviews = PUBLIC_REVIEWS.slice(0, 4);
 
   return (
-    <div className="min-h-screen bg-bg pb-28">
+    <div className="min-h-screen bg-bg pb-20">
       {/* Header */}
       <div className="bg-surface/95 backdrop-blur-md px-5 pt-14 pb-4 sticky top-0 z-20 border-b border-border/60">
         <div className="flex items-center justify-between mb-4">

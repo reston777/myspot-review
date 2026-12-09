@@ -24,13 +24,13 @@ const SERVICE_TAGS = [
 
 function QuickRating({ value, onChange }: { value?: number; onChange: (v: number) => void }) {
   return (
-    <div className="flex gap-2">
+    <div className="flex gap-1.5">
       {[1, 2, 3, 4, 5].map(n => (
         <button
           key={n}
           onClick={() => onChange(value === n ? 0 : n)}
           className={clsx(
-            'w-9 h-9 rounded-full text-sm font-bold transition-all',
+            'w-8 h-8 rounded-full text-xs font-bold transition-all flex-shrink-0',
             (value ?? 0) >= n ? 'bg-primary text-white' : 'bg-gray-100 text-textSecondary hover:bg-primary/20'
           )}
         >
