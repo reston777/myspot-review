@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { Search, MapPin, Star, ChevronRight, Flame, CheckCircle2, Navigation, Loader2 } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useApp } from '../store/AppContext';
@@ -34,6 +34,20 @@ export function HomeScreen() {
   const [showAll, setShowAll] = useState(false);
 
   const locationActive = locationStatus === 'granted' && userLocation !== null;
+
+  const [headerVisible, setHeaderVisible] = useState(true);
+  const lastScrollY = useRef(0);
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y < 10) setHeaderVisible(true);
+      else if (y < lastScrollY.current - 4) setHeaderVisible(true);
+      else if (y > lastScrollY.current + 4) setHeaderVisible(false);
+      lastScrollY.current = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const reviewedIds = new Set(
     getJournalReviews()
@@ -76,7 +90,7 @@ export function HomeScreen() {
   return (
     <div className="min-h-screen bg-bg pb-20">
       {/* Header */}
-      <div className="bg-surface/95 backdrop-blur-md px-5 pt-5 pb-4 sticky top-0 z-20 border-b border-border/60">
+      <div className={`bg-surface/95 backdrop-blur-md px-5 pt-5 pb-4 sticky top-0 z-20 border-b border-border/60 transition-transform duration-300 ${headerVisible ? 'translate-y-0' : '-translate-y-full'}`}>
         <div className="flex items-center justify-between mb-4">
           <div>
             <div className="flex items-center gap-2 mb-0.5">
