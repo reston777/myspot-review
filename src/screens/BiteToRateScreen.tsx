@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
-import { ArrowLeft, Camera, ChevronRight, X, Check, Zap, Plus } from 'lucide-react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { ArrowLeft, Camera, ChevronRight, X, Check, Zap, Plus, Image } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useApp } from '../store/AppContext';
 import { Button, AutosaveIndicator, VerifiedBadge } from '../components/ui';
@@ -81,6 +81,17 @@ export function BiteToRateScreen() {
   const [note, setNote] = useState('');
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
   const [saved, setSaved] = useState<boolean | null>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const galleryInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => setSelectedPhoto(ev.target?.result as string);
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
   const [reactionAnim, setReactionAnim] = useState(false);
 
   const stepIdx = STEPS.indexOf(step);
@@ -323,14 +334,53 @@ export function BiteToRateScreen() {
           <div className="animate-fade-in space-y-4">
             <div>
               <p className="text-sm font-medium text-textPrimary mb-2">Tambah foto</p>
-              <div className="grid grid-cols-3 gap-2">
-                <button className={clsx(
-                  'aspect-square rounded-xl border-2 border-dashed flex flex-col items-center justify-center gap-1 transition-all',
-                  selectedPhoto ? 'border-primary/30 bg-primary-soft' : 'border-border hover:border-primary/50'
-                )}>
-                  <Camera className="w-5 h-5 text-primary" />
-                  <span className="text-xs text-primary font-medium">Kamera</span>
-                </button>
+              {/* Hidden file inputs */}
+              <input
+                ref={cameraInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hidden"
+                onChange={handleFileSelected}
+              />
+              <input
+                ref={galleryInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleFileSelected}
+              />
+
+              {selectedPhoto && !FOOD_PHOTOS.includes(selectedPhoto) ? (
+                <div className="relative rounded-xl overflow-hidden aspect-video mb-2">
+                  <img src={selectedPhoto} alt="Foto kamu" className="w-full h-full object-cover" />
+                  <button
+                    onClick={() => setSelectedPhoto(null)}
+                    className="absolute top-2 right-2 w-7 h-7 bg-black/50 rounded-full flex items-center justify-center"
+                  >
+                    <X className="w-4 h-4 text-white" />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex gap-2 mb-2">
+                  <button
+                    onClick={() => cameraInputRef.current?.click()}
+                    className="flex-1 py-3 rounded-xl border-2 border-dashed border-border hover:border-primary/50 flex flex-col items-center justify-center gap-1 transition-all"
+                  >
+                    <Camera className="w-5 h-5 text-primary" />
+                    <span className="text-xs text-primary font-medium">Kamera</span>
+                  </button>
+                  <button
+                    onClick={() => galleryInputRef.current?.click()}
+                    className="flex-1 py-3 rounded-xl border-2 border-dashed border-border hover:border-primary/50 flex flex-col items-center justify-center gap-1 transition-all"
+                  >
+                    <Image className="w-5 h-5 text-primary" />
+                    <span className="text-xs text-primary font-medium">Galeri</span>
+                  </button>
+                </div>
+              )}
+
+              <div className="grid grid-cols-4 gap-2">
                 {FOOD_PHOTOS.map((url, i) => (
                   <button
                     key={i}
@@ -351,7 +401,7 @@ export function BiteToRateScreen() {
                   </button>
                 ))}
               </div>
-              <p className="text-xs text-textSecondary mt-1.5">Ketuk foto contoh atau pakai kamera</p>
+              <p className="text-xs text-textSecondary mt-1.5">Ambil foto langsung atau pilih dari galeri</p>
             </div>
 
             <div>
