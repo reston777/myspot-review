@@ -237,7 +237,7 @@ function CommunityJourneyCard({ restaurantId }: { restaurantId: string }) {
       </div>
 
       {/* Find ease */}
-      <JourneyMilestone icon="🗺️" title="Menemukan Resto" isLast={++idx === lastIdx}>
+      <JourneyMilestone icon="🗺️" subtitle="Kemudahan menemukan tempat" title="Menemukan Resto" isLast={++idx === lastIdx}>
         <div className="flex items-center gap-2 mb-1">
           <span className="text-sm font-semibold text-textPrimary">{topFind.label}</span>
           <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full font-bold">{topFind.pct}%</span>
@@ -246,7 +246,7 @@ function CommunityJourneyCard({ restaurantId }: { restaurantId: string }) {
       </JourneyMilestone>
 
       {/* Order */}
-      <JourneyMilestone icon="🍽️" title="Memesan" isLast={++idx === lastIdx}>
+      <JourneyMilestone icon="🍽️" subtitle="Proses pemesanan" title="Memesan" isLast={++idx === lastIdx}>
         <div className="flex items-center gap-2 mb-1">
           <span className="text-sm font-semibold text-textPrimary">{topOrder.label}</span>
           <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full font-bold">{topOrder.pct}%</span>
@@ -261,7 +261,7 @@ function CommunityJourneyCard({ restaurantId }: { restaurantId: string }) {
 
       {/* Top dishes */}
       {stats.topDishes.length > 0 && (
-        <JourneyMilestone icon="🍜" title="Menu Populer" isLast={++idx === lastIdx}>
+        <JourneyMilestone icon="🍜" subtitle="Hidangan yang dicoba" title="Menu Populer" isLast={++idx === lastIdx}>
           <div className="space-y-2">
             {stats.topDishes.slice(0, 3).map(({ name, count }) => (
               <div key={name} className="flex items-center justify-between gap-2">
@@ -274,7 +274,7 @@ function CommunityJourneyCard({ restaurantId }: { restaurantId: string }) {
       )}
 
       {/* Wait */}
-      <JourneyMilestone icon="⏱️" title="Waktu Tunggu" isLast={++idx === lastIdx}>
+      <JourneyMilestone icon="⏱️" subtitle="Waktu tunggu pesanan" title="Waktu Tunggu" isLast={++idx === lastIdx}>
         <div className="flex items-center gap-2 mb-1">
           <span className="text-sm font-semibold text-textPrimary">{topWait.label}</span>
           <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full font-bold">{topWait.pct}%</span>
@@ -284,7 +284,7 @@ function CommunityJourneyCard({ restaurantId }: { restaurantId: string }) {
 
       {/* Taste tags */}
       {stats.topTasteTags.length > 0 && (
-        <JourneyMilestone icon="🍴" title="Karakter Rasa" isLast={++idx === lastIdx}>
+        <JourneyMilestone icon="🍴" subtitle="Profil cita rasa" title="Karakter Rasa" isLast={++idx === lastIdx}>
           <div className="flex flex-wrap gap-1.5">
             {stats.topTasteTags.slice(0, 5).map(({ tag, count }) => (
               <span key={tag} className="text-xs bg-gray-100 text-textSecondary px-2.5 py-1 rounded-full font-medium">
@@ -297,7 +297,7 @@ function CommunityJourneyCard({ restaurantId }: { restaurantId: string }) {
 
       {/* Ambience */}
       {stats.topAmbienceTags.length > 0 && (
-        <JourneyMilestone icon="🏛️" title="Suasana" isLast={++idx === lastIdx}>
+        <JourneyMilestone icon="🏛️" subtitle="Suasana tempat" title="Suasana" isLast={++idx === lastIdx}>
           <div className="flex flex-wrap gap-1.5">
             {stats.topAmbienceTags.map(t => <JourneyChip key={t}>{t}</JourneyChip>)}
           </div>
@@ -305,7 +305,7 @@ function CommunityJourneyCard({ restaurantId }: { restaurantId: string }) {
       )}
 
       {/* Would return + value */}
-      <JourneyMilestone icon="💳" title="Worth It?" isLast={++idx === lastIdx}>
+      <JourneyMilestone icon="💳" subtitle="Mau balik lagi?" title="Worth It?" isLast={++idx === lastIdx}>
         <div className="flex items-center gap-2 mb-1">
           <span className="text-sm font-semibold text-emerald-700">{topReturn.label} ❤️</span>
           <span className="text-xs bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-bold">{topReturn.pct}%</span>
@@ -473,7 +473,7 @@ export function RestaurantDetailScreen() {
               )}
 
               {journeyInsights.myDishes.length > 0 && (
-                <JourneyMilestone icon="🍜" title="Menu yang Dicoba" isLast={++idx === lastIdx}>
+                <JourneyMilestone icon="🍜" subtitle="Hidangan yang dipesan" title="Menu yang Dicoba" isLast={++idx === lastIdx}>
                   <div className="flex flex-wrap gap-1.5">
                     {journeyInsights.myDishes.map(d => (
                       <span key={d} className="bg-primary/10 text-primary text-xs px-2.5 py-1 rounded-full font-semibold">{d}</span>
@@ -494,6 +494,7 @@ export function RestaurantDetailScreen() {
               {journeyInsights.topTasteTags.length > 0 && (
                 <JourneyMilestone
                   icon="🍴"
+                  subtitle="Profil cita rasa"
                   title="Karakter Rasa"
                   isLast={++idx === lastIdx}
                 >
@@ -508,6 +509,7 @@ export function RestaurantDetailScreen() {
               {journeyInsights.ambienceTags.length > 0 && (
                 <JourneyMilestone
                   icon="🏛️"
+                  subtitle="Suasana tempat"
                   title="Suasana"
                   isLast={++idx === lastIdx}
                 >
