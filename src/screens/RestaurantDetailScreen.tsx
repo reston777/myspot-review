@@ -177,8 +177,8 @@ function JourneyChip({ children, variant = 'default' }: { children: React.ReactN
   return <span className={`${cls} text-xs px-2.5 py-1 rounded-full font-medium`}>{children}</span>;
 }
 
-function JourneyMilestone({ icon, title, children, isLast = false }: {
-  icon: string; title: string; children?: React.ReactNode; isLast?: boolean;
+function JourneyMilestone({ icon, title, subtitle, children, isLast = false }: {
+  icon: string; title: string; subtitle?: string; children?: React.ReactNode; isLast?: boolean;
 }) {
   return (
     <div className="flex gap-3">
@@ -189,6 +189,7 @@ function JourneyMilestone({ icon, title, children, isLast = false }: {
         {!isLast && <div className="w-px flex-1 bg-border mt-1 min-h-[12px]" />}
       </div>
       <div className="flex-1 pb-4">
+        {subtitle && <p className="text-[10px] font-semibold text-textSecondary uppercase tracking-wider mb-0.5">{subtitle}</p>}
         <p className="text-sm font-bold text-textPrimary mb-1.5">{title}</p>
         {children && <div className="space-y-1.5">{children}</div>}
       </div>
@@ -450,16 +451,16 @@ export function RestaurantDetailScreen() {
               {journeyInsights.findEase && (
                 <JourneyMilestone
                   icon="🗺️"
+                  subtitle="Kemudahan menemukan tempat"
                   title={FIND_EASE_LABELS[journeyInsights.findEase]}
                   isLast={++idx === lastIdx}
-                >
-                  <p className="text-xs text-textSecondary">Mudah ditemukan</p>
-                </JourneyMilestone>
+                />
               )}
 
               {journeyInsights.orderRating && (
                 <JourneyMilestone
                   icon="🍽️"
+                  subtitle="Proses pemesanan"
                   title={ORDER_RATING_LABELS[journeyInsights.orderRating]}
                   isLast={++idx === lastIdx}
                 >
@@ -484,11 +485,10 @@ export function RestaurantDetailScreen() {
               {journeyInsights.duration && (
                 <JourneyMilestone
                   icon="⏱️"
+                  subtitle="Waktu tunggu pesanan"
                   title={DURATION_LABELS[journeyInsights.duration]}
                   isLast={++idx === lastIdx}
-                >
-                  <p className="text-xs text-textSecondary">Rata-rata waktu tunggu</p>
-                </JourneyMilestone>
+                />
               )}
 
               {journeyInsights.topTasteTags.length > 0 && (
@@ -520,6 +520,7 @@ export function RestaurantDetailScreen() {
               {journeyInsights.wouldReturn && (
                 <JourneyMilestone
                   icon="💳"
+                  subtitle="Mau balik lagi?"
                   title={RETURN_LABELS_SHORT[journeyInsights.wouldReturn]}
                   isLast={++idx === lastIdx}
                 >
