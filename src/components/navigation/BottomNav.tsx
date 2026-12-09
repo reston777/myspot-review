@@ -16,18 +16,12 @@ export function BottomNav() {
   const reviewActive = reviewMode;
 
   const handleReviewPress = () => {
-    setReviewMode(true);
     if (screen === 'restaurant-detail' && selectedRestaurant) {
-      const alreadyReviewed = getJournalReviews().some(rv => rv.restaurantId === selectedRestaurant.id && !rv.isDraft);
-      if (alreadyReviewed) {
-        navigate('journal');
-      } else {
-        startVisit(selectedRestaurant);
-      }
-    } else if (selectedRestaurant) {
-      navigate('restaurant-detail');
+      setReviewMode(true);
+      startVisit(selectedRestaurant);
     } else {
-      navigate('home');
+      setReviewMode(false);
+      navigate('review-hub');
     }
   };
 
@@ -49,8 +43,8 @@ export function BottomNav() {
         ))}
 
         <NavBtn
-          item={{ screen: 'home', label: 'Review!', icon: ({ className }) => <PlusCircle className={className} /> }}
-          active={reviewActive}
+          item={{ screen: 'review-hub', label: 'Review!', icon: ({ className }) => <PlusCircle className={className} /> }}
+          active={screen === 'review-hub'}
           onClick={handleReviewPress}
         />
 

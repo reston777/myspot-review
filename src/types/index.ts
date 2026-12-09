@@ -171,4 +171,5 @@ export type Screen =
   | 'review-summary'
   | 'publish-success'
   | 'journal'
-  | 'profile';
+  | 'profile'
+  | 'review-hub';

@@ -16,8 +16,9 @@ import { ReviewSummaryScreen } from './screens/ReviewSummaryScreen';
 import { PublishSuccessScreen } from './screens/PublishSuccessScreen';
 import { JournalScreen } from './screens/JournalScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
+import { ReviewHubScreen } from './screens/ReviewHubScreen';
 
-const SHOW_NAV = ['home', 'journal', 'profile'];
+const SHOW_NAV = ['home', 'journal', 'profile', 'review-hub'];
 
 function AppInner() {
   const { screen, toasts, removeToast } = useApp();
@@ -39,6 +40,7 @@ function AppInner() {
       case 'publish-success': return <PublishSuccessScreen />;
       case 'journal': return <JournalScreen />;
       case 'profile': return <ProfileScreen />;
+      case 'review-hub': return <ReviewHubScreen />;
       default: return <HomeScreen />;
     }
   };
