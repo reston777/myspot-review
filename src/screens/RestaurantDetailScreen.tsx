@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, MapPin, Clock, Star, ChevronRight, MessageSquare, Navigation } from 'lucide-react';
+import { ArrowLeft, MapPin, Clock, Star, ChevronRight, MessageSquare, Navigation, Zap } from 'lucide-react';
 import { useApp } from '../store/AppContext';
 import { getReviewsByRestaurant } from '../data/reviews';
 import { Card, RatingStars, VerifiedBadge, Button } from '../components/ui';
@@ -317,7 +317,7 @@ function CommunityJourneyCard({ restaurantId }: { restaurantId: string }) {
 }
 
 export function RestaurantDetailScreen() {
-  const { selectedRestaurant: r, navigate, getJournalReviews, userLocation } = useApp();
+  const { selectedRestaurant: r, navigate, startVisit, getJournalReviews, userLocation } = useApp();
   const [showAllReviews, setShowAllReviews] = useState(false);
   const [showMap, setShowMap] = useState(false);
 
@@ -607,6 +607,18 @@ export function RestaurantDetailScreen() {
         </div>
       </div>
 
+      {/* Sticky CTA — review button only */}
+      <div className="fixed bottom-0 left-0 right-0 z-30 bg-surface/95 backdrop-blur-md border-t border-border/60 px-5 py-4 pb-safe">
+        <Button
+          size="lg"
+          fullWidth
+          onClick={() => startVisit(r)}
+          className="gap-2 shadow-feature"
+        >
+          <Zap className="w-5 h-5" />
+          Review di {r.name} Sekarang!
+        </Button>
+      </div>
     </div>
     </>
   );
