@@ -76,7 +76,7 @@ export function HomeScreen() {
   return (
     <div className="min-h-screen bg-bg pb-20">
       {/* Header */}
-      <div className="bg-surface/95 backdrop-blur-md px-5 pt-14 pb-4 sticky top-0 z-20 border-b border-border/60">
+      <div className="bg-surface/95 backdrop-blur-md px-5 pt-5 pb-4 sticky top-0 z-20 border-b border-border/60">
         <div className="flex items-center justify-between mb-4">
           <div>
             <div className="flex items-center gap-2 mb-0.5">
