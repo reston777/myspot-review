@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowLeft, MapPin, Clock, Star, ChevronRight, MessageSquare, Navigation, Zap } from 'lucide-react';
-import { useApp } from '../store/AppContext';
+import { useApp, reviewCooldown } from '../store/AppContext';
 import { getReviewsByRestaurant } from '../data/reviews';
 import { Card, RatingStars, VerifiedBadge, Button } from '../components/ui';
 import { MapModal } from '../components/ui/MapModal';
@@ -331,6 +331,7 @@ export function RestaurantDetailScreen() {
 
   const allUserReviews = getJournalReviews();
   const userReviewsForRestaurant = allUserReviews.filter(rv => rv.restaurantId === r.id && !rv.isDraft);
+  const { canReview, nextDate } = reviewCooldown(allUserReviews, r.id);
   const communityStats = getCommunityJourneyStats(r.id);
   const ratings = computeRatings(userReviewsForRestaurant, communityStats, r.ratings);
   const journeyInsights = computeJourneyInsights(userReviewsForRestaurant, publicReviews);
@@ -607,17 +608,24 @@ export function RestaurantDetailScreen() {
         </div>
       </div>
 
-      {/* Sticky CTA — review button only */}
+      {/* Sticky CTA */}
       <div className="fixed bottom-0 left-0 right-0 z-30 bg-surface/95 backdrop-blur-md border-t border-border/60 px-5 py-4 pb-safe">
-        <Button
-          size="lg"
-          fullWidth
-          onClick={() => startVisit(r)}
-          className="gap-2 shadow-feature"
-        >
-          <Zap className="w-5 h-5" />
-          Review di {r.name} Sekarang!
-        </Button>
+        {canReview ? (
+          <Button size="lg" fullWidth onClick={() => startVisit(r)} className="gap-2 shadow-feature">
+            <Zap className="w-5 h-5" />
+            Review di {r.name} Sekarang!
+          </Button>
+        ) : (
+          <div className="w-full flex flex-col items-center gap-1 py-2.5 px-4 bg-gray-100 border border-border rounded-2xl">
+            <span className="text-sm font-semibold text-textSecondary">Sudah review minggu ini</span>
+            <span className="text-xs text-textTertiary">
+              Bisa review lagi pada{' '}
+              <span className="font-semibold text-textSecondary">
+                {nextDate!.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}
+              </span>
+            </span>
+          </div>
+        )}
       </div>
     </div>
     </>

@@ -33,6 +33,22 @@ interface AppState {
   user: typeof CURRENT_USER;
 }
 
+const REVIEW_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000; // 7 hari
+
+export function reviewCooldown(
+  reviews: Review[],
+  restaurantId: string
+): { canReview: boolean; nextDate: Date | null } {
+  const last = reviews
+    .filter(r => r.restaurantId === restaurantId && r.isPublished && r.publishedAt)
+    .sort((a, b) => new Date(b.publishedAt!).getTime() - new Date(a.publishedAt!).getTime())[0];
+  if (!last) return { canReview: true, nextDate: null };
+  const nextDate = new Date(new Date(last.publishedAt!).getTime() + REVIEW_COOLDOWN_MS);
+  return Date.now() >= nextDate.getTime()
+    ? { canReview: true, nextDate: null }
+    : { canReview: false, nextDate };
+}
+
 interface AppActions {
   navigate: (screen: Screen, restaurant?: Restaurant) => void;
   setReviewMode: (active: boolean) => void;
@@ -109,6 +125,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const startVisit = useCallback((restaurant: Restaurant) => {
+    const { canReview, nextDate } = reviewCooldown(reviews, restaurant.id);
+    if (!canReview) {
+      const tanggal = nextDate!.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
+      const id = `toast_${Date.now()}`;
+      setToasts(prev => [...prev, { id, message: `Bisa review lagi pada ${tanggal}`, type: 'info' }]);
+      setTimeout(() => setToasts(prev => prev.filter(t => t.id !== id)), 3500);
+      return;
+    }
     setSelectedRestaurant(restaurant);
     const session: VisitSession = {
       restaurantId: restaurant.id,
