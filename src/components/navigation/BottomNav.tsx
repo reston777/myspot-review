@@ -11,7 +11,7 @@ const NAV_ITEMS: { screen: Screen; label: string; icon: React.FC<{ className?: s
 ];
 
 export function BottomNav() {
-  const { screen, navigate, selectedRestaurant, startVisit, getJournalReviews, reviewMode, setReviewMode } = useApp();
+  const { screen, navigate, selectedRestaurant, startVisit, reviewMode, setReviewMode } = useApp();
 
   const reviewActive = reviewMode;
 
