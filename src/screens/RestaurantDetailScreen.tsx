@@ -132,6 +132,7 @@ interface JourneyInsights {
   findEase: string | null;
   orderRating: string | null;
   orderTags: string[];
+  myDishes: string[];
   duration: string | null;
   topTasteTags: string[];
   ambienceTags: string[];
@@ -148,6 +149,7 @@ function computeJourneyInsights(
   const findEases    = userRevs.flatMap(r => r.orderExperience?.findEase ? [r.orderExperience.findEase as string] : []);
   const orderRatings = userRevs.flatMap(r => r.orderExperience?.rating ? [r.orderExperience.rating as string] : []);
   const allOrderTags = userRevs.flatMap(r => r.orderExperience?.tags ?? []);
+  const dishNames    = [...new Set(userRevs.flatMap(r => r.foodImpressions.flatMap(fi => fi.dishName ? [fi.dishName] : [])))];
   const durations    = userRevs.flatMap(r => r.waitExperience?.duration ? [r.waitExperience.duration as string] : []);
   const userTaste    = userRevs.flatMap(r => r.foodImpressions.flatMap(fi => fi.tasteTags as string[]));
   const pubTaste     = publicRevs.flatMap(r => r.tasteTags as string[]);
@@ -158,6 +160,7 @@ function computeJourneyInsights(
     findEase:     mostCommon(findEases),
     orderRating:  mostCommon(orderRatings),
     orderTags:    topN(allOrderTags, 2),
+    myDishes:     dishNames,
     duration:     mostCommon(durations),
     topTasteTags: topN([...userTaste, ...pubTaste], 4),
     ambienceTags: topN(allAmbience, 3),
@@ -216,7 +219,7 @@ function CommunityJourneyCard({ restaurantId }: { restaurantId: string }) {
   const topReturn  = top(stats.wouldReturn);
   const topValue   = top(stats.valueRating);
 
-  const milestones = [true, true, true, stats.topTasteTags.length > 0, stats.topAmbienceTags.length > 0, true];
+  const milestones = [true, true, stats.topDishes.length > 0, true, stats.topTasteTags.length > 0, stats.topAmbienceTags.length > 0, true];
   const lastIdx = milestones.filter(Boolean).length - 1;
   let idx = -1;
 
@@ -254,6 +257,20 @@ function CommunityJourneyCard({ restaurantId }: { restaurantId: string }) {
           </div>
         )}
       </JourneyMilestone>
+
+      {/* Top dishes */}
+      {stats.topDishes.length > 0 && (
+        <JourneyMilestone icon="🍜" title="Menu Populer" isLast={++idx === lastIdx}>
+          <div className="space-y-2">
+            {stats.topDishes.slice(0, 3).map(({ name, count }) => (
+              <div key={name} className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-textPrimary">{name}</span>
+                <span className="text-[11px] text-textSecondary bg-gray-100 px-2 py-0.5 rounded-full">{count}× disebut</span>
+              </div>
+            ))}
+          </div>
+        </JourneyMilestone>
+      )}
 
       {/* Wait */}
       <JourneyMilestone icon="⏱️" title="Waktu Tunggu" isLast={++idx === lastIdx}>
@@ -410,6 +427,7 @@ export function RestaurantDetailScreen() {
           const milestones = [
             journeyInsights.findEase,
             journeyInsights.orderRating,
+            journeyInsights.myDishes.length > 0,
             journeyInsights.duration,
             journeyInsights.topTasteTags.length > 0,
             journeyInsights.ambienceTags.length > 0,
@@ -451,6 +469,16 @@ export function RestaurantDetailScreen() {
                       {journeyInsights.orderTags.map(t => <JourneyChip key={t}>{t}</JourneyChip>)}
                     </div>
                   )}
+                </JourneyMilestone>
+              )}
+
+              {journeyInsights.myDishes.length > 0 && (
+                <JourneyMilestone icon="🍜" title="Menu yang Dicoba" isLast={++idx === lastIdx}>
+                  <div className="flex flex-wrap gap-1.5">
+                    {journeyInsights.myDishes.map(d => (
+                      <span key={d} className="bg-primary/10 text-primary text-xs px-2.5 py-1 rounded-full font-semibold">{d}</span>
+                    ))}
+                  </div>
                 </JourneyMilestone>
               )}
 

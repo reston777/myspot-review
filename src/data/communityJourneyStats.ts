@@ -11,6 +11,7 @@ export interface CommunityJourneyStats {
   findEase: StatEntry[];
   orderRating: StatEntry[];
   topOrderTags: string[];
+  topDishes: { name: string; count: number }[];
   waitDuration: StatEntry[];
   topTasteTags: { tag: string; count: number }[];
   topAmbienceTags: string[];
@@ -38,6 +39,11 @@ const stats: CommunityJourneyStats[] = [
       'Staf sangat helpful',
       'Bisa pesan sendiri',
       'Pemesanan via app',
+    ],
+    topDishes: [
+      { name: 'Beef Tenderloin',    count: 67 },
+      { name: 'Pasta Aglio Olio',   count: 52 },
+      { name: 'Crème Brûlée',       count: 38 },
     ],
     waitDuration: [
       { key: 'under-10', label: '< 10 menit',     count: 45, pct: 43 },
