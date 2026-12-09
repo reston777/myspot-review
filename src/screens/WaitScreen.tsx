@@ -12,7 +12,12 @@ const DURATIONS: { id: WaitExperience['duration']; label: string; sub: string; e
   { id: 'over-30', label: 'Lebih dari 30 menit', sub: 'Sabar ya...', emoji: '😮‍💨' },
 ];
 
-const FEEDBACK_OPTIONS = ['Cepet banget!', 'Sesuai ekspektasi', 'Lama banget'] as const;
+const FEEDBACK_BY_DURATION: Record<NonNullable<WaitExperience['duration']>, string[]> = {
+  'under-10': ['Langsung keluar!', 'Super cepet', 'Lebih cepat dari ekspektasi', 'Dapur sangat responsif'],
+  '10-20':    ['Wajar untuk restoran ini', 'Sesuai ekspektasi', 'Lumayan oke', 'Masih nyaman menunggu'],
+  '20-30':    ['Agak lama sih', 'Nunggu cukup panjang', 'Masih dalam toleransi', 'Sudah mulai tidak sabar'],
+  'over-30':  ['Lama banget!', 'Terlalu lama nunggu', 'Kurang sebanding', 'Hampir mau pergi'],
+};
 
 export function WaitScreen() {
   const { navigate, updateDraftWait } = useApp();
@@ -72,12 +77,12 @@ export function WaitScreen() {
           ))}
         </div>
 
-        {/* Feedback (shown after duration selected) */}
+        {/* Feedback (shown after duration selected, chips sesuai sentimen) */}
         {duration && (
           <div className="animate-fade-in">
             <p className="text-sm font-medium text-textPrimary mb-2">Gimana menurutmu? (opsional)</p>
             <div className="flex flex-wrap gap-2">
-              {FEEDBACK_OPTIONS.map(f => (
+              {FEEDBACK_BY_DURATION[duration].map(f => (
                 <button
                   key={f}
                   onClick={() => handleFeedback(f)}

@@ -1,89 +1,334 @@
 import { useState } from 'react';
-import { ArrowLeft, MapPin, Clock, Star, ChevronRight, MessageSquare, Zap, CheckCircle2, BookOpen } from 'lucide-react';
+import { ArrowLeft, MapPin, Clock, Star, ChevronRight, MessageSquare, Zap, CheckCircle2, BookOpen, Navigation } from 'lucide-react';
 import { useApp } from '../store/AppContext';
 import { getReviewsByRestaurant } from '../data/reviews';
 import { Card, RatingStars, VerifiedBadge, Button } from '../components/ui';
+import { MapModal } from '../components/ui/MapModal';
+import type { Review } from '../types';
+import { getCommunityJourneyStats } from '../data/communityJourneyStats';
 
 const REACTIONS: Record<string, string> = {
   amazing: '🤩', yummy: '😋', good: '🙂', okay: '😐'
 };
 const TASTE_TAG_LABELS: Record<string, string> = {
-  rich: 'Kaya Rasa', crispy: 'Renyah', creamy: 'Creamy', fresh: 'Segar',
-  savory: 'Gurih', balanced: 'Seimbang', 'too-sweet': 'Terlalu Manis', 'too-salty': 'Terlalu Asin'
+  sweet: 'Manis', sour: 'Asam', savory: 'Gurih', bitter: 'Pahit', umami: 'Umami',
+  spicy: 'Pedas', smoky: 'Smoky', rich: 'Kaya Rasa', creamy: 'Creamy', crispy: 'Renyah',
+  fresh: 'Segar', herby: 'Herbal/Rempah', nutty: 'Rasa Kacang', caramelized: 'Karamel',
+  aromatic: 'Aromatis', balanced: 'Seimbang', light: 'Ringan',
+  'too-sweet': 'Terlalu Manis', 'too-salty': 'Terlalu Asin', 'too-spicy': 'Terlalu Pedas', 'too-oily': 'Terlalu Berminyak',
 };
 
-function RatingBar({ label, value, color, insights }: { label: string; value: number; color: string; insights?: string[] }) {
+type RatingResult = { score: number; count: number };
+
+// Map weighted distribution → 1–5 score
+function scoreFromDist(dist: Array<{ key: string; pct: number }>, map: Record<string, number>): number {
+  return dist.reduce((s, d) => s + (map[d.key] ?? 3) * d.pct, 0) / 100;
+}
+
+function avg(nums: number[]): number | null {
+  const valid = nums.filter(n => !isNaN(n));
+  return valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : null;
+}
+
+function computeRatings(
+  userRevs: Review[],
+  communityStats: ReturnType<typeof getCommunityJourneyStats>,
+  fallback: { food: number; service: number; ambience: number; value: number }
+) {
+  const totalCount = (communityStats?.visitorCount ?? 0) + userRevs.length;
+
+  // ── Community journey → scores ──────────────────────────────────────────
+  // Makanan: "would return" is the strongest proxy for food quality
+  const cFood = communityStats
+    ? scoreFromDist(communityStats.wouldReturn, { definitely: 5, maybe: 3.5, 'probably-not': 1.5 })
+    : null;
+  // Pelayanan: ordering ease directly measures service quality
+  const cService = communityStats
+    ? scoreFromDist(communityStats.orderRating, { easy: 5, okay: 3.75, difficult: 2.5, hard: 1.25 })
+    : null;
+  // Suasana: average of find-ease comfort + wait-time comfort
+  const cAmbience = communityStats
+    ? (scoreFromDist(communityStats.findEase,    { easy: 5, okay: 3.5, hard: 2 })
+     + scoreFromDist(communityStats.waitDuration, { 'under-10': 5, '10-20': 4, '20-30': 3, 'over-30': 2 })) / 2
+    : null;
+  // Harga: value-for-money rating
+  const cValue = communityStats
+    ? scoreFromDist(communityStats.valueRating, { 'worth-it': 5, 'good-value': 4, expensive: 2.5, 'not-worth': 1.5 })
+    : null;
+
+  // ── My Journey → scores ─────────────────────────────────────────────────
+  const uFood    = avg(userRevs.flatMap(r => r.foodImpressions.flatMap(fi => fi.score != null ? [fi.score] : [])));
+  const orderMap: Record<string, number> = { easy: 5, okay: 3.75, difficult: 2.5, hard: 1.25 };
+  const uService = avg(userRevs.flatMap(r => r.orderExperience?.rating ? [orderMap[r.orderExperience.rating] ?? 3] : []));
+  const uAmbience = avg(userRevs.flatMap(r => r.enjoyExperience?.atmosphere ? [r.enjoyExperience.atmosphere] : []));
+  const valueMap: Record<string, number> = { 'worth-it': 5, 'good-value': 4, expensive: 2.5, 'not-worth': 1.5 };
+  const uValue   = avg(userRevs.flatMap(r => r.leaveExperience?.valueRating ? [valueMap[r.leaveExperience.valueRating] ?? 3] : []));
+
+  // ── Merge: weight community higher if large sample, else blend equally ──
+  const merge = (community: number | null, personal: number | null, fb: number): RatingResult => {
+    const sources = [community, personal].filter((s): s is number => s != null);
+    const final = sources.length ? sources.reduce((a, b) => a + b, 0) / sources.length : fb;
+    return { score: parseFloat(final.toFixed(1)), count: totalCount };
+  };
+
+  return {
+    food:     merge(cFood,    uFood,    fallback.food),
+    service:  merge(cService, uService, fallback.service),
+    ambience: merge(cAmbience,uAmbience,fallback.ambience),
+    value:    merge(cValue,   uValue,   fallback.value),
+    totalCount,
+  };
+}
+
+function verdict(score: number): { label: string; color: string; bg: string } {
+  if (score >= 4.5) return { label: 'Luar Biasa',  color: 'text-emerald-700', bg: 'bg-emerald-50' };
+  if (score >= 4.0) return { label: 'Sangat Baik', color: 'text-emerald-600', bg: 'bg-emerald-50' };
+  if (score >= 3.5) return { label: 'Baik',        color: 'text-sky-700',     bg: 'bg-sky-50'     };
+  if (score >= 3.0) return { label: 'Lumayan',     color: 'text-orange-600',  bg: 'bg-orange-50'  };
+  return                    { label: 'Perlu Dicek', color: 'text-red-500',     bg: 'bg-red-50'     };
+}
+
+function VerdictCard({ emoji, label, rating }: { emoji: string; label: string; rating: RatingResult }) {
+  const v = verdict(rating.score);
   return (
-    <div className="space-y-1.5">
-      <div className="flex items-center gap-2">
-        <span className="text-xs text-textSecondary w-20 flex-shrink-0">{label}</span>
-        <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">
-          <div className={`h-full ${color} rounded-full transition-all`} style={{ width: `${(value/5)*100}%` }} />
-        </div>
-        <span className="text-xs font-semibold text-textPrimary w-6 text-right">{value}</span>
-      </div>
-      {insights && insights.length > 0 && (
-        <div className="flex flex-wrap gap-1 pl-[88px]">
-          {insights.map(chip => (
-            <span key={chip} className="text-[10px] bg-gray-100 text-textSecondary px-2 py-0.5 rounded-full font-medium">
-              {chip}
-            </span>
-          ))}
-        </div>
-      )}
+    <div className={`${v.bg} rounded-2xl p-3.5 flex flex-col gap-1.5`}>
+      <span className="text-2xl leading-none">{emoji}</span>
+      <span className="text-[11px] text-textSecondary font-medium">{label}</span>
+      <span className={`text-sm font-bold ${v.color}`}>{v.label}</span>
+      <span className="text-[11px] text-textSecondary">{rating.score} / 5</span>
     </div>
   );
 }
 
-function getAggregatedInsights(reviews: ReturnType<typeof getReviewsByRestaurant>) {
-  if (reviews.length === 0) return { food: [], service: [], ambience: [], value: [] };
+function mostCommon(arr: string[]): string | null {
+  if (!arr.length) return null;
+  const freq = new Map<string, number>();
+  for (const x of arr) freq.set(x, (freq.get(x) ?? 0) + 1);
+  let maxKey = arr[0], maxVal = 0;
+  for (const [k, v] of freq) if (v > maxVal) { maxVal = v; maxKey = k; }
+  return maxKey;
+}
 
-  // Food: top 2 tasteTags by frequency
-  const tagCounts: Record<string, number> = {};
-  reviews.forEach(r => r.tasteTags.forEach(t => { tagCounts[t] = (tagCounts[t] ?? 0) + 1; }));
-  const topTags = Object.entries(tagCounts)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 2)
-    .map(([tag]) => TASTE_TAG_LABELS[tag] ?? tag.replace('-', ' '));
+function topN(arr: string[], n: number): string[] {
+  const freq = new Map<string, number>();
+  for (const x of arr) freq.set(x, (freq.get(x) ?? 0) + 1);
+  return [...freq.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(([k]) => k);
+}
 
-  // Service: how many gave ≥4 stars
-  const highService = reviews.filter(r => (r.experience.service ?? 0) >= 4).length;
-  const serviceInsights = highService > 0
-    ? [`${highService} dari ${reviews.length} reviewer puas`]
-    : [];
+const FIND_EASE_LABELS: Record<string, string> = {
+  easy: 'Sangat Gampang 😊', okay: 'Lumayan 🤔', hard: 'Agak Susah 😕',
+};
+const ORDER_RATING_LABELS: Record<string, string> = {
+  easy: 'Super Gampang!', okay: 'Lumayan', difficult: 'Agak Ribet', hard: 'Ribet Banget',
+};
+const DURATION_LABELS: Record<string, string> = {
+  'under-10': '< 10 menit ⚡', '10-20': '10–20 menit', '20-30': '20–30 menit', 'over-30': '> 30 menit',
+};
+const RETURN_LABELS_SHORT: Record<string, string> = {
+  definitely: 'Pasti Balik! ❤️', maybe: 'Mungkin 🙂', 'probably-not': 'Kayaknya Enggak 👋',
+};
 
-  // Ambience: how many gave ≥4 stars
-  const highAmbience = reviews.filter(r => (r.experience.ambience ?? 0) >= 4).length;
-  const ambienceInsights = highAmbience > 0
-    ? [`${highAmbience} dari ${reviews.length} reviewer suka suasana`]
-    : [];
+interface JourneyInsights {
+  findEase: string | null;
+  orderRating: string | null;
+  orderTags: string[];
+  duration: string | null;
+  topTasteTags: string[];
+  ambienceTags: string[];
+  wouldReturn: string | null;
+  valueRating: string | null;
+  count: number;
+}
 
-  // Value: wouldReturn %
-  const wouldReturnCount = reviews.filter(r => r.experience.wouldReturn).length;
-  const valueInsights = wouldReturnCount > 0
-    ? [`${Math.round((wouldReturnCount / reviews.length) * 100)}% mau kembali`]
-    : [];
+function computeJourneyInsights(
+  userRevs: Review[],
+  publicRevs: ReturnType<typeof getReviewsByRestaurant>
+): JourneyInsights | null {
+  if (userRevs.length === 0) return null;
+  const findEases    = userRevs.flatMap(r => r.orderExperience?.findEase ? [r.orderExperience.findEase as string] : []);
+  const orderRatings = userRevs.flatMap(r => r.orderExperience?.rating ? [r.orderExperience.rating as string] : []);
+  const allOrderTags = userRevs.flatMap(r => r.orderExperience?.tags ?? []);
+  const durations    = userRevs.flatMap(r => r.waitExperience?.duration ? [r.waitExperience.duration as string] : []);
+  const userTaste    = userRevs.flatMap(r => r.foodImpressions.flatMap(fi => fi.tasteTags as string[]));
+  const pubTaste     = publicRevs.flatMap(r => r.tasteTags as string[]);
+  const allAmbience  = userRevs.flatMap(r => r.enjoyExperience?.ambienceTags ?? []);
+  const wouldReturns = userRevs.flatMap(r => r.leaveExperience?.wouldReturn ? [r.leaveExperience.wouldReturn as string] : []);
+  const valueRatings = userRevs.flatMap(r => r.leaveExperience?.valueRating ? [r.leaveExperience.valueRating as string] : []);
+  return {
+    findEase:     mostCommon(findEases),
+    orderRating:  mostCommon(orderRatings),
+    orderTags:    topN(allOrderTags, 2),
+    duration:     mostCommon(durations),
+    topTasteTags: topN([...userTaste, ...pubTaste], 4),
+    ambienceTags: topN(allAmbience, 3),
+    wouldReturn:  mostCommon(wouldReturns),
+    valueRating:  mostCommon(valueRatings),
+    count: userRevs.length,
+  };
+}
 
-  return { food: topTags, service: serviceInsights, ambience: ambienceInsights, value: valueInsights };
+function JourneyChip({ children, variant = 'default' }: { children: React.ReactNode; variant?: 'positive' | 'negative' | 'default' }) {
+  const cls = variant === 'positive' ? 'bg-emerald-50 text-emerald-700'
+    : variant === 'negative' ? 'bg-red-50 text-red-600'
+    : 'bg-gray-100 text-textSecondary';
+  return <span className={`${cls} text-xs px-2.5 py-1 rounded-full font-medium`}>{children}</span>;
+}
+
+function JourneyMilestone({ icon, title, children, isLast = false }: {
+  icon: string; title: string; children?: React.ReactNode; isLast?: boolean;
+}) {
+  return (
+    <div className="flex gap-3">
+      <div className="flex flex-col items-center">
+        <div className="w-9 h-9 rounded-full bg-surface border border-border flex items-center justify-center text-lg flex-shrink-0 shadow-sm">
+          {icon}
+        </div>
+        {!isLast && <div className="w-px flex-1 bg-border mt-1 min-h-[12px]" />}
+      </div>
+      <div className="flex-1 pb-4">
+        <p className="text-sm font-bold text-textPrimary mb-1.5">{title}</p>
+        {children && <div className="space-y-1.5">{children}</div>}
+      </div>
+    </div>
+  );
+}
+
+function StatBar({ pct, positive = false }: { pct: number; positive?: boolean }) {
+  return (
+    <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+      <div
+        className={`h-full rounded-full ${positive ? 'bg-emerald-400' : 'bg-primary'}`}
+        style={{ width: `${pct}%` }}
+      />
+    </div>
+  );
+}
+
+function CommunityJourneyCard({ restaurantId }: { restaurantId: string }) {
+  const stats = getCommunityJourneyStats(restaurantId);
+  if (!stats) return null;
+
+  const top = <T extends { count: number }>(arr: T[]): T => arr.slice().sort((a, b) => b.count - a.count)[0];
+
+  const topFind    = top(stats.findEase);
+  const topOrder   = top(stats.orderRating);
+  const topWait    = top(stats.waitDuration);
+  const topReturn  = top(stats.wouldReturn);
+  const topValue   = top(stats.valueRating);
+
+  const milestones = [true, true, true, stats.topTasteTags.length > 0, stats.topAmbienceTags.length > 0, true];
+  const lastIdx = milestones.filter(Boolean).length - 1;
+  let idx = -1;
+
+  return (
+    <Card className="p-4">
+      <div className="flex items-center justify-between mb-4">
+        <div>
+          <p className="text-[10px] font-bold text-textSecondary uppercase tracking-widest mb-0.5">Komunitas</p>
+          <h3 className="text-base font-bold text-textPrimary">Community Journey</h3>
+        </div>
+        <span className="text-xs text-textSecondary bg-gray-100 px-2.5 py-1 rounded-full font-medium">
+          {stats.visitorCount} pengunjung
+        </span>
+      </div>
+
+      {/* Find ease */}
+      <JourneyMilestone icon="🗺️" title="Menemukan Resto" isLast={++idx === lastIdx}>
+        <div className="flex items-center gap-2 mb-1">
+          <span className="text-sm font-semibold text-textPrimary">{topFind.label}</span>
+          <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full font-bold">{topFind.pct}%</span>
+        </div>
+        <StatBar pct={topFind.pct} positive={topFind.key === 'easy'} />
+      </JourneyMilestone>
+
+      {/* Order */}
+      <JourneyMilestone icon="🍽️" title="Memesan" isLast={++idx === lastIdx}>
+        <div className="flex items-center gap-2 mb-1">
+          <span className="text-sm font-semibold text-textPrimary">{topOrder.label}</span>
+          <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full font-bold">{topOrder.pct}%</span>
+        </div>
+        <StatBar pct={topOrder.pct} positive={topOrder.key === 'easy'} />
+        {stats.topOrderTags.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mt-2">
+            {stats.topOrderTags.slice(0, 3).map(t => <JourneyChip key={t}>{t}</JourneyChip>)}
+          </div>
+        )}
+      </JourneyMilestone>
+
+      {/* Wait */}
+      <JourneyMilestone icon="⏱️" title="Waktu Tunggu" isLast={++idx === lastIdx}>
+        <div className="flex items-center gap-2 mb-1">
+          <span className="text-sm font-semibold text-textPrimary">{topWait.label}</span>
+          <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full font-bold">{topWait.pct}%</span>
+        </div>
+        <StatBar pct={topWait.pct} positive={topWait.key === 'under-10'} />
+      </JourneyMilestone>
+
+      {/* Taste tags */}
+      {stats.topTasteTags.length > 0 && (
+        <JourneyMilestone icon="🍴" title="Karakter Rasa" isLast={++idx === lastIdx}>
+          <div className="flex flex-wrap gap-1.5">
+            {stats.topTasteTags.slice(0, 5).map(({ tag, count }) => (
+              <span key={tag} className="text-xs bg-gray-100 text-textSecondary px-2.5 py-1 rounded-full font-medium">
+                {TASTE_TAG_LABELS[tag] ?? tag} <span className="text-[10px] opacity-60">({count})</span>
+              </span>
+            ))}
+          </div>
+        </JourneyMilestone>
+      )}
+
+      {/* Ambience */}
+      {stats.topAmbienceTags.length > 0 && (
+        <JourneyMilestone icon="🏛️" title="Suasana" isLast={++idx === lastIdx}>
+          <div className="flex flex-wrap gap-1.5">
+            {stats.topAmbienceTags.map(t => <JourneyChip key={t}>{t}</JourneyChip>)}
+          </div>
+        </JourneyMilestone>
+      )}
+
+      {/* Would return + value */}
+      <JourneyMilestone icon="💳" title="Worth It?" isLast={++idx === lastIdx}>
+        <div className="flex items-center gap-2 mb-1">
+          <span className="text-sm font-semibold text-emerald-700">{topReturn.label} ❤️</span>
+          <span className="text-xs bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-bold">{topReturn.pct}%</span>
+        </div>
+        <StatBar pct={topReturn.pct} positive />
+        <p className="text-xs text-textSecondary mt-1">{topValue.label} · {topValue.pct}%</p>
+      </JourneyMilestone>
+    </Card>
+  );
 }
 
 export function RestaurantDetailScreen() {
-  const { selectedRestaurant: r, navigate, startVisit, getJournalReviews } = useApp();
+  const { selectedRestaurant: r, navigate, startVisit, getJournalReviews, userLocation } = useApp();
   const [showAllReviews, setShowAllReviews] = useState(false);
+  const [showMap, setShowMap] = useState(false);
 
   if (!r) {
     navigate('home');
     return null;
   }
 
-  const reviews = getReviewsByRestaurant(r.id);
-  const displayedReviews = showAllReviews ? reviews : reviews.slice(0, 3);
-  const insights = getAggregatedInsights(reviews);
+  const publicReviews = getReviewsByRestaurant(r.id);
+  const displayedReviews = showAllReviews ? publicReviews : publicReviews.slice(0, 3);
 
-  const userReviews = getJournalReviews();
-  const alreadyReviewed = userReviews.some(rv => rv.restaurantId === r.id && !rv.isDraft);
+  const allUserReviews = getJournalReviews();
+  const userReviewsForRestaurant = allUserReviews.filter(rv => rv.restaurantId === r.id && !rv.isDraft);
+  const alreadyReviewed = userReviewsForRestaurant.length > 0;
+
+  const communityStats = getCommunityJourneyStats(r.id);
+  const ratings = computeRatings(userReviewsForRestaurant, communityStats, r.ratings);
+  const journeyInsights = computeJourneyInsights(userReviewsForRestaurant, publicReviews);
 
   return (
+    <>
+    {showMap && (
+      <MapModal
+        restaurant={r}
+        userLocation={userLocation}
+        onClose={() => setShowMap(false)}
+      />
+    )}
     <div className="min-h-screen bg-bg pb-28">
       {/* Cover Image — taller, more immersive */}
       <div className="relative h-64">
@@ -132,21 +377,138 @@ export function RestaurantDetailScreen() {
               <span key={tag} className="text-xs bg-gray-100 text-textSecondary px-2.5 py-1 rounded-full font-medium">{tag}</span>
             ))}
           </div>
+          <button
+            onClick={() => setShowMap(true)}
+            className="mt-3.5 flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-primary-soft text-primary text-sm font-semibold active:scale-[0.98] transition-transform"
+          >
+            <Navigation className="w-4 h-4" />
+            Petunjuk Arah
+          </button>
         </Card>
 
         {/* Rating Breakdown */}
         <Card className="p-4">
-          <div className="mb-3">
-            <p className="text-[10px] font-bold text-textSecondary uppercase tracking-widest mb-0.5">Rincian Rating</p>
-            <h3 className="text-base font-bold text-textPrimary">Detail Penilaian</h3>
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <p className="text-[10px] font-bold text-textSecondary uppercase tracking-widest mb-0.5">Rincian Rating</p>
+              <h3 className="text-base font-bold text-textPrimary">Detail Penilaian</h3>
+            </div>
+            <span className="text-xs text-textSecondary bg-gray-100 px-2.5 py-1 rounded-full font-medium">
+              {ratings.totalCount} ulasan
+            </span>
           </div>
-          <div className="space-y-3">
-            <RatingBar label="Makanan" value={r.ratings.food} color="bg-coral" insights={insights.food} />
-            <RatingBar label="Pelayanan" value={r.ratings.service} color="bg-sky" insights={insights.service} />
-            <RatingBar label="Suasana" value={r.ratings.ambience} color="bg-berry" insights={insights.ambience} />
-            <RatingBar label="Harga" value={r.ratings.value} color="bg-mango" insights={insights.value} />
+          <div className="grid grid-cols-2 gap-2">
+            <VerdictCard emoji="🍽️" label="Makanan"   rating={ratings.food}     />
+            <VerdictCard emoji="🤝" label="Pelayanan" rating={ratings.service}  />
+            <VerdictCard emoji="🌿" label="Suasana"   rating={ratings.ambience} />
+            <VerdictCard emoji="💰" label="Harga"     rating={ratings.value}    />
           </div>
         </Card>
+
+        {/* Journey Insights — only shown when user has published reviews for this restaurant */}
+        {journeyInsights && (() => {
+          const milestones = [
+            journeyInsights.findEase,
+            journeyInsights.orderRating,
+            journeyInsights.duration,
+            journeyInsights.topTasteTags.length > 0,
+            journeyInsights.ambienceTags.length > 0,
+            journeyInsights.wouldReturn,
+          ].filter(Boolean);
+          const lastIdx = milestones.length - 1;
+          let idx = -1;
+
+          return (
+            <Card className="p-4">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <p className="text-[10px] font-bold text-textSecondary uppercase tracking-widest mb-0.5">Perjalananku</p>
+                  <h3 className="text-base font-bold text-textPrimary">My Journey</h3>
+                </div>
+                <span className="text-xs text-textSecondary bg-gray-100 px-2.5 py-1 rounded-full font-medium">
+                  {journeyInsights.count}× kunjungan
+                </span>
+              </div>
+
+              {journeyInsights.findEase && (
+                <JourneyMilestone
+                  icon="🗺️"
+                  title={FIND_EASE_LABELS[journeyInsights.findEase]}
+                  isLast={++idx === lastIdx}
+                >
+                  <p className="text-xs text-textSecondary">Mudah ditemukan</p>
+                </JourneyMilestone>
+              )}
+
+              {journeyInsights.orderRating && (
+                <JourneyMilestone
+                  icon="🍽️"
+                  title={ORDER_RATING_LABELS[journeyInsights.orderRating]}
+                  isLast={++idx === lastIdx}
+                >
+                  {journeyInsights.orderTags.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {journeyInsights.orderTags.map(t => <JourneyChip key={t}>{t}</JourneyChip>)}
+                    </div>
+                  )}
+                </JourneyMilestone>
+              )}
+
+              {journeyInsights.duration && (
+                <JourneyMilestone
+                  icon="⏱️"
+                  title={DURATION_LABELS[journeyInsights.duration]}
+                  isLast={++idx === lastIdx}
+                >
+                  <p className="text-xs text-textSecondary">Rata-rata waktu tunggu</p>
+                </JourneyMilestone>
+              )}
+
+              {journeyInsights.topTasteTags.length > 0 && (
+                <JourneyMilestone
+                  icon="🍴"
+                  title="Karakter Rasa"
+                  isLast={++idx === lastIdx}
+                >
+                  <div className="flex flex-wrap gap-1.5">
+                    {journeyInsights.topTasteTags.map(t => (
+                      <JourneyChip key={t}>{TASTE_TAG_LABELS[t] ?? t.replace('-', ' ')}</JourneyChip>
+                    ))}
+                  </div>
+                </JourneyMilestone>
+              )}
+
+              {journeyInsights.ambienceTags.length > 0 && (
+                <JourneyMilestone
+                  icon="🏛️"
+                  title="Suasana"
+                  isLast={++idx === lastIdx}
+                >
+                  <div className="flex flex-wrap gap-1.5">
+                    {journeyInsights.ambienceTags.map(t => <JourneyChip key={t}>{t}</JourneyChip>)}
+                  </div>
+                </JourneyMilestone>
+              )}
+
+              {journeyInsights.wouldReturn && (
+                <JourneyMilestone
+                  icon="💳"
+                  title={RETURN_LABELS_SHORT[journeyInsights.wouldReturn]}
+                  isLast={++idx === lastIdx}
+                >
+                  {journeyInsights.valueRating && (
+                    <p className="text-xs text-textSecondary">
+                      {({ 'worth-it': 'Banget worth it! 🤩', 'good-value': 'Lumayan sepadan 👍', expensive: 'Agak mahal 😬', 'not-worth': 'Kurang worth it 😔' } as Record<string, string>)[journeyInsights.valueRating]}
+                    </p>
+                  )}
+                </JourneyMilestone>
+              )}
+            </Card>
+          );
+        })()}
+
+        {/* Community Journey */}
+        <CommunityJourneyCard restaurantId={r.id} />
 
         {/* Highlights */}
         <div>
@@ -170,7 +532,7 @@ export function RestaurantDetailScreen() {
               <p className="text-[10px] font-bold text-textSecondary uppercase tracking-widest mb-0.5">Komunitas</p>
               <h3 className="text-base font-bold text-textPrimary flex items-center gap-1.5">
                 <MessageSquare className="w-4 h-4 text-primary" />
-                Ulasan ({reviews.length})
+                Ulasan ({publicReviews.length})
               </h3>
             </div>
           </div>
@@ -207,12 +569,12 @@ export function RestaurantDetailScreen() {
               </Card>
             ))}
           </div>
-          {reviews.length > 3 && (
+          {publicReviews.length > 3 && (
             <button
               onClick={() => setShowAllReviews(!showAllReviews)}
               className="w-full mt-3 py-3 text-sm text-primary font-semibold flex items-center justify-center gap-1.5 hover:bg-primary-soft rounded-2xl transition"
             >
-              {showAllReviews ? 'Sembunyikan' : `Lihat semua ${reviews.length} ulasan`}
+              {showAllReviews ? 'Sembunyikan' : `Lihat semua ${publicReviews.length} ulasan`}
               <ChevronRight className={`w-4 h-4 transition-transform ${showAllReviews ? 'rotate-90' : ''}`} />
             </button>
           )}
@@ -247,5 +609,6 @@ export function RestaurantDetailScreen() {
         )}
       </div>
     </div>
+    </>
   );
 }

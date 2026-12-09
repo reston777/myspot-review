@@ -16,14 +16,30 @@ const REACTIONS: { id: Reaction; emoji: string; label: string; color: string; bg
 ];
 
 const TASTE_TAGS: { id: TasteTag; label: string; emoji: string }[] = [
-  { id: 'rich', label: 'Kaya Rasa', emoji: '🌶️' },
-  { id: 'crispy', label: 'Renyah', emoji: '🍟' },
-  { id: 'creamy', label: 'Creamy', emoji: '🥛' },
-  { id: 'fresh', label: 'Segar', emoji: '🌿' },
-  { id: 'savory', label: 'Gurih', emoji: '🧂' },
-  { id: 'balanced', label: 'Seimbang', emoji: '⚖️' },
-  { id: 'too-sweet', label: 'Terlalu Manis', emoji: '🍬' },
-  { id: 'too-salty', label: 'Terlalu Asin', emoji: '🧂' },
+  // 5 rasa dasar
+  { id: 'sweet',       label: 'Manis',           emoji: '🍯' },
+  { id: 'sour',        label: 'Asam',             emoji: '🍋' },
+  { id: 'savory',      label: 'Gurih',            emoji: '🧂' },
+  { id: 'bitter',      label: 'Pahit',            emoji: '☕' },
+  { id: 'umami',       label: 'Umami',            emoji: '🍜' },
+  // karakter tambahan
+  { id: 'spicy',       label: 'Pedas',            emoji: '🌶️' },
+  { id: 'smoky',       label: 'Smoky',            emoji: '🔥' },
+  { id: 'rich',        label: 'Kaya Rasa',        emoji: '🌟' },
+  { id: 'creamy',      label: 'Creamy',           emoji: '🥛' },
+  { id: 'crispy',      label: 'Renyah',           emoji: '🍟' },
+  { id: 'fresh',       label: 'Segar',            emoji: '🌿' },
+  { id: 'herby',       label: 'Herbal/Rempah',    emoji: '🌱' },
+  { id: 'nutty',       label: 'Rasa Kacang',      emoji: '🥜' },
+  { id: 'caramelized', label: 'Karamel',          emoji: '🍮' },
+  { id: 'aromatic',    label: 'Aromatis',         emoji: '🌺' },
+  { id: 'balanced',    label: 'Seimbang',         emoji: '⚖️' },
+  { id: 'light',       label: 'Ringan',           emoji: '🌸' },
+  // karakter negatif
+  { id: 'too-sweet',   label: 'Terlalu Manis',    emoji: '🍬' },
+  { id: 'too-salty',   label: 'Terlalu Asin',     emoji: '🧂' },
+  { id: 'too-spicy',   label: 'Terlalu Pedas',    emoji: '🔥' },
+  { id: 'too-oily',    label: 'Terlalu Berminyak', emoji: '🫙' },
 ];
 
 const FOOD_SCORES = [
@@ -44,7 +60,7 @@ const FOOD_PHOTOS = [
 const STEPS: BiteStep[] = ['reaction', 'taste', 'score', 'capture', 'complete'];
 
 const stepLabels: Record<BiteStep, { title: string; subtitle: string }> = {
-  reaction: { title: "Gimana rasanya? 🍴", subtitle: "Kesan pertama gimana?" },
+  reaction: { title: "Hidangan apa yang kamu cicipi? 🍴", subtitle: "Tulis nama hidangan, lalu pilih kesanmu" },
   taste: { title: "Yang paling berkesan? ✨", subtitle: "Pilih yang cocok" },
   score: { title: "Kasih nilai berapa? ⭐", subtitle: "Nilai dari 1 sampai 5" },
   capture: { title: "Mau diingat buat nanti? 📸", subtitle: "Tambah foto atau catatan" },
@@ -169,15 +185,24 @@ export function BiteToRateScreen() {
         {/* STEP 1: Reaction */}
         {step === 'reaction' && (
           <div className="animate-fade-in space-y-4">
-            {/* Dish name input */}
+            {/* Dish name input — wajib diisi */}
             <div>
+              <label className="block text-xs font-semibold text-textSecondary mb-1.5">
+                Nama hidangan <span className="text-red-400">*</span>
+              </label>
               <input
                 type="text"
                 value={dishName}
                 onChange={e => setDishName(e.target.value)}
-                placeholder="Nama hidangan? (opsional, misal: Nasi Goreng)"
-                className="w-full px-4 py-3 rounded-xl border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition bg-surface"
+                placeholder="Misal: Nasi Goreng Kampung, Es Teh Tarik..."
+                className={clsx(
+                  'w-full px-4 py-3 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition bg-surface',
+                  dishName ? 'border-primary/50' : 'border-border'
+                )}
               />
+              {!dishName && (
+                <p className="text-xs text-textSecondary mt-1">Isi dulu nama hidangannya ya 👆</p>
+              )}
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -212,10 +237,12 @@ export function BiteToRateScreen() {
             )}
 
             <div className="flex flex-col gap-2">
-              <Button fullWidth size="lg" onClick={goNext} disabled={!reaction}>
-                {reaction ? <>Lanjut: Karakter Rasa <ChevronRight className="w-5 h-5 ml-1" /></> : 'Pilih reaksi dulu yuk'}
+              <Button fullWidth size="lg" onClick={goNext} disabled={!dishName || !reaction}>
+                {!dishName ? 'Isi nama hidangan dulu ya' : reaction ? <>Lanjut: Karakter Rasa <ChevronRight className="w-5 h-5 ml-1" /></> : 'Pilih reaksinya dulu yuk'}
               </Button>
-              <button onClick={goNext} className="text-sm text-textSecondary py-2 text-center">Lewati dulu</button>
+              {dishName && !reaction && (
+                <button onClick={goNext} className="text-sm text-textSecondary py-2 text-center">Lewati reaksi</button>
+              )}
             </div>
           </div>
         )}

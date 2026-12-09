@@ -8,13 +8,16 @@ const REACTIONS: Record<string, string> = {
   amazing: '🤩', yummy: '😋', good: '🙂', okay: '😐', 'not-for-me': '😖'
 };
 const TASTE_TAG_LABELS: Record<string, string> = {
-  rich: 'Kaya Rasa', crispy: 'Renyah', creamy: 'Creamy', fresh: 'Segar',
-  savory: 'Gurih', balanced: 'Seimbang', 'too-sweet': 'Terlalu Manis', 'too-salty': 'Terlalu Asin'
+  sweet: 'Manis', sour: 'Asam', savory: 'Gurih', bitter: 'Pahit', umami: 'Umami',
+  spicy: 'Pedas', smoky: 'Smoky', rich: 'Kaya Rasa', creamy: 'Creamy', crispy: 'Renyah',
+  fresh: 'Segar', herby: 'Herbal/Rempah', nutty: 'Rasa Kacang', caramelized: 'Karamel',
+  aromatic: 'Aromatis', balanced: 'Seimbang', light: 'Ringan',
+  'too-sweet': 'Terlalu Manis', 'too-salty': 'Terlalu Asin', 'too-spicy': 'Terlalu Pedas', 'too-oily': 'Terlalu Berminyak',
 };
 const REACTION_LABELS: Record<string, string> = {
   amazing: 'Luar Biasa!', yummy: 'Enak Banget', good: 'Lumayan', okay: 'Biasa Aja', 'not-for-me': 'Kurang Cocok'
 };
-const ORDER_LABELS = { easy: 'Super Gampang! 😊', okay: 'Lumayan 🙂', difficult: 'Agak Ribet 😕' };
+const ORDER_LABELS: Record<string, string> = { easy: 'Super Gampang! 😊', okay: 'Lumayan 🙂', difficult: 'Agak Ribet 😕', hard: 'Ribet Banget 😤' };
 const WAIT_LABELS = { 'under-10': 'Di bawah 10 menit ⚡', '10-20': '10–20 menit 🕐', '20-30': '20–30 menit ⏳', 'over-30': 'Lebih dari 30 menit 😮‍💨' };
 const PAYMENT_LABELS = { easy: 'Smooth ✅', normal: 'Normal 🙂', complicated: 'Ribet 😤' };
 const VALUE_LABELS = { 'worth-it': 'Banget worth it! 🤩', 'good-value': 'Lumayan sepadan 👍', expensive: 'Agak mahal 😬', 'not-worth': 'Kurang worth it 😔' };

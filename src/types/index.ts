@@ -26,7 +26,11 @@ export interface Restaurant {
 }
 
 export type Reaction = 'amazing' | 'yummy' | 'good' | 'okay' | 'not-for-me';
-export type TasteTag = 'rich' | 'crispy' | 'creamy' | 'fresh' | 'savory' | 'balanced' | 'too-sweet' | 'too-salty';
+export type TasteTag =
+  | 'sweet' | 'sour' | 'savory' | 'bitter' | 'umami' | 'spicy' | 'smoky'
+  | 'rich' | 'creamy' | 'crispy' | 'fresh' | 'herby' | 'nutty' | 'caramelized'
+  | 'balanced' | 'light' | 'aromatic'
+  | 'too-sweet' | 'too-salty' | 'too-oily' | 'too-spicy';
 
 export interface FoodImpression {
   id: string;
@@ -51,7 +55,9 @@ export interface RestaurantExperienceRating {
 }
 
 export interface OrderExperience {
-  rating?: 'easy' | 'okay' | 'difficult';
+  findEase?: 'easy' | 'okay' | 'hard';
+  findNote?: string;
+  rating?: 'easy' | 'okay' | 'difficult' | 'hard';
   tags: string[];
 }
 
