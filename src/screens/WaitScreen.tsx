@@ -38,7 +38,7 @@ export function WaitScreen() {
   return (
     <div className="min-h-screen bg-bg pb-8">
       {/* Header */}
-      <div className="bg-surface/95 backdrop-blur-md px-5 pt-14 pb-4 border-b border-border/60 sticky top-0 z-20">
+      <div className="bg-surface/95 backdrop-blur-md px-5 pt-5 pb-4 border-b border-border/60 sticky top-0 z-20">
         <button onClick={() => navigate('order')} className="mb-4 flex items-center gap-1.5 text-sm text-textSecondary font-medium">
           <ArrowLeft className="w-4 h-4" /> Kembali
         </button>

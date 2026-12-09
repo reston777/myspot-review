@@ -96,7 +96,7 @@ export function JournalScreen() {
   return (
     <div className="min-h-screen bg-bg pb-24">
       {/* Header */}
-      <div className="bg-surface/95 backdrop-blur-md px-5 pt-14 pb-5 border-b border-border/60 sticky top-0 z-20">
+      <div className="bg-surface/95 backdrop-blur-md px-5 pt-5 pb-5 border-b border-border/60 sticky top-0 z-20">
         <div className="flex items-center justify-between mb-4">
           <div>
             <p className="text-[10px] font-bold text-primary uppercase tracking-widest mb-0.5">Pribadimu</p>

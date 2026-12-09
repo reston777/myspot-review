@@ -18,7 +18,7 @@ export function ProfileScreen() {
   return (
     <div className="min-h-screen bg-bg pb-24">
       {/* Profile header */}
-      <div className="bg-gradient-to-b from-primary/12 to-transparent px-5 pt-14 pb-6">
+      <div className="bg-gradient-to-b from-primary/12 to-transparent px-5 pt-5 pb-6">
         <div className="flex items-start gap-4 mb-5">
           <div className="relative">
             <img src={user.avatar} alt={user.name} className="w-20 h-20 rounded-full object-cover ring-2 ring-white ring-offset-2 shadow-card" />
