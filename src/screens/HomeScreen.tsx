@@ -149,11 +149,10 @@ export function HomeScreen() {
       <div className={`bg-surface/95 backdrop-blur-md px-5 pt-5 pb-4 sticky top-0 z-20 border-b border-border/60 transition-transform duration-300 ${headerVisible ? 'translate-y-0' : '-translate-y-full'}`}>
         <div className="flex items-center justify-between mb-4">
           <div>
-            <div className="flex items-center gap-2 mb-0.5">
-              <span className="text-2xl font-extrabold tracking-tight text-primary">myspot</span>
-              <span className="text-[10px] bg-primary text-white px-2 py-0.5 rounded-full font-bold uppercase tracking-wide">review</span>
+            <div className="flex items-center gap-1.5 mb-0.5">
+              <span className="text-2xl font-extrabold tracking-tight text-primary">bite-to-rate</span>
             </div>
-            <p className="text-xs text-textSecondary font-medium">Lagi mau makan di mana nih?</p>
+            <p className="text-xs text-textSecondary font-medium">by myspot.id</p>
           </div>
           <div className="flex items-center gap-2.5">
             {/* Location indicator */}
@@ -303,8 +302,8 @@ export function HomeScreen() {
             )}
           </div>
           <div className="space-y-3">
-            {displayed.map(r => (
-              <Card key={r.id} hover onClick={() => navigate('restaurant-detail', r)} className="overflow-hidden">
+            {displayed.map((r, i) => (
+              <Card key={r.id} hover onClick={() => navigate('restaurant-detail', r)} className="overflow-hidden stagger-item" style={{ animationDelay: `${i * 55}ms` }}>
                 <div className="flex gap-3.5 p-3.5">
                   <div className="relative flex-shrink-0">
                     <img

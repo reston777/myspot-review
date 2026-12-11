@@ -1,4 +1,5 @@
 import { AppProvider, useApp } from './store/AppContext';
+import type { Screen } from './types';
 import { BottomNav } from './components/navigation/BottomNav';
 import { ToastContainer } from './components/ui';
 import { HomeScreen } from './screens/HomeScreen';
@@ -20,6 +21,16 @@ import { ReviewHubScreen } from './screens/ReviewHubScreen';
 import { GpsVerifyScreen } from './screens/GpsVerifyScreen';
 
 const SHOW_NAV = ['home', 'journal', 'profile', 'review-hub'];
+
+const TAB_SCREENS: Screen[] = ['home', 'journal', 'profile', 'review-hub'];
+const SLIDE_UP_SCREENS: Screen[] = ['restaurant-detail', 'arrive', 'gps-verify', 'verification'];
+
+function getTransitionClass(s: Screen): string {
+  if (TAB_SCREENS.includes(s)) return 'screen-fade';
+  if (SLIDE_UP_SCREENS.includes(s)) return 'screen-slide-up';
+  if (s === 'publish-success') return 'screen-scale-up';
+  return 'screen-slide-right';
+}
 
 function AppInner() {
   const { screen, toasts, removeToast } = useApp();
@@ -50,7 +61,9 @@ function AppInner() {
   return (
     <div className="max-w-lg mx-auto relative min-h-screen bg-bg">
       <ToastContainer toasts={toasts} onRemove={removeToast} />
-      {renderScreen()}
+      <div key={screen} className={getTransitionClass(screen)}>
+        {renderScreen()}
+      </div>
       {SHOW_NAV.includes(screen) && <BottomNav />}
     </div>
   );

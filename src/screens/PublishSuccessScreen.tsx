@@ -67,12 +67,26 @@ export function PublishSuccessScreen() {
 
   const verified = visitSession?.status === 'verified';
   const points = currentDraft ? calcPoints(currentDraft, verified) : 0;
+  const [displayedPoints, setDisplayedPoints] = useState(0);
 
   useEffect(() => {
     setTimeout(() => setAnimateIn(true), 100);
     setTimeout(() => setShowPoints(true), 800);
     setTimeout(() => setShowConfetti(false), 4000);
   }, []);
+
+  useEffect(() => {
+    if (!showPoints || points === 0) return;
+    const duration = 1200;
+    const startTime = performance.now();
+    const tick = (now: number) => {
+      const progress = Math.min((now - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplayedPoints(Math.round(eased * points));
+      if (progress < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }, [showPoints, points]);
 
   if (!r || !currentDraft) return null;
 
@@ -144,7 +158,7 @@ export function PublishSuccessScreen() {
           <div className="bg-gradient-to-r from-primary/10 to-primary/5 rounded-2xl p-4 border border-primary/20 flex items-center justify-between">
             <div>
               <p className="text-xs text-textSecondary font-medium">Poin yang kamu dapatkan</p>
-              <p className="text-2xl font-bold text-primary mt-0.5">+{points} <span className="text-sm font-semibold">poin</span></p>
+              <p className="text-2xl font-bold text-primary mt-0.5">+{displayedPoints} <span className="text-sm font-semibold">poin</span></p>
             </div>
             <div className="text-right space-y-0.5">
               <div className="text-xs text-textSecondary">📝 Review publish <span className="text-primary font-semibold">+30</span></div>

@@ -7,20 +7,21 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Brand
-        primary: { DEFAULT: '#6C3BFF', hover: '#5A2AE6', pressed: '#481FC2', soft: '#F5F2FF' },
+        // Brand — Espresso
+        primary: { DEFAULT: '#1C1208', hover: '#2D1E10', pressed: '#0F0804', soft: '#F7F0E8' },
         // Accents
+        caramel: '#C96B1A',
         coral: '#FF6B6B',
         mango: '#FFB938',
         mint: '#42CBA5',
         sky: '#55B9F5',
         berry: '#FF8FBA',
-        // Neutrals
-        bg: '#FFFCF8',
+        // Neutrals — warm toned
+        bg: '#FDFAF6',
         surface: '#FFFFFF',
-        textPrimary: '#211B2D',
-        textSecondary: '#68627A',
-        border: '#E8E5EF',
+        textPrimary: '#1A1210',
+        textSecondary: '#6B5744',
+        border: '#E5DDD4',
       },
       fontFamily: {
         sans: ['"Host Grotesk"', 'Inter', 'system-ui', 'sans-serif'],
@@ -36,11 +37,11 @@ export default {
         '4xl': '2.5rem',
       },
       boxShadow: {
-        card: '0 1px 3px rgba(33,27,45,0.08), 0 4px 12px rgba(33,27,45,0.06)',
-        'card-hover': '0 8px 24px rgba(33,27,45,0.14), 0 2px 8px rgba(33,27,45,0.08)',
-        'card-lg': '0 10px 15px -3px rgba(33,27,45,0.1), 0 4px 6px -4px rgba(33,27,45,0.08)',
-        feature: '0 20px 40px -8px rgba(108,59,255,0.25)',
-        nav: '0 -1px 0 rgba(33,27,45,0.06), 0 -4px 16px rgba(33,27,45,0.06)',
+        card: '0 1px 3px rgba(28,18,8,0.08), 0 4px 12px rgba(28,18,8,0.06)',
+        'card-hover': '0 8px 24px rgba(28,18,8,0.14), 0 2px 8px rgba(28,18,8,0.08)',
+        'card-lg': '0 10px 15px -3px rgba(28,18,8,0.1), 0 4px 6px -4px rgba(28,18,8,0.08)',
+        feature: '0 20px 40px -8px rgba(28,18,8,0.30)',
+        nav: '0 -1px 0 rgba(28,18,8,0.06), 0 -4px 16px rgba(28,18,8,0.06)',
       },
       screens: {
         xs: '390px',

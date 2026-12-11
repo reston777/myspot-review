@@ -200,8 +200,8 @@ export const PUBLIC_REVIEWS: PublicReview[] = [
 
 export const CURRENT_USER: User = {
   id: 'u1',
-  name: 'Reza Mahendra',
-  username: '@rezamahendra',
+  name: 'Reston Feliciano',
+  username: '@rest777',
   avatar: 'https://i.pravatar.cc/80?img=58',
   bio: 'Food explorer 🍜 | Berbasis di Jakarta | Selalu nyari tempat makan enak!',
   verifiedVisits: 12,

@@ -66,12 +66,14 @@ function NavBtn({ item, active, onClick }: { item: typeof NAV_ITEMS[0]; active: 
     <button
       onClick={onClick}
       className={clsx(
-        'flex flex-col items-center gap-1 px-4 py-1 min-w-[44px] transition-colors',
+        'flex flex-col items-center gap-1 px-4 py-1 min-w-[44px] transition-colors duration-200 active:scale-90 transition-transform',
         active ? 'text-primary' : 'text-textSecondary'
       )}
     >
-      <item.icon className={clsx('w-5 h-5', active && 'stroke-[2.5]')} />
-      <span className={clsx('text-[10px]', active ? 'font-semibold' : 'font-medium')}>{item.label}</span>
+      <div className={clsx('transition-transform duration-200', active ? 'scale-115' : 'scale-100')}>
+        <item.icon className={clsx('w-5 h-5', active && 'stroke-[2.5]')} />
+      </div>
+      <span className={clsx('text-[10px] transition-all duration-200', active ? 'font-semibold' : 'font-medium')}>{item.label}</span>
     </button>
   );
 }
