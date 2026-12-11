@@ -30,10 +30,32 @@ function formatDistance(meters: number): string {
 export function HomeScreen() {
   const { navigate, user, getJournalReviews, userLocation, locationStatus, requestUserLocation } = useApp();
   const [search, setSearch] = useState('');
+  const CITY_CENTERS: Record<string, { lat: number; lng: number }> = {
+    Jakarta: { lat: -6.2088, lng: 106.8456 },
+    Bandung: { lat: -6.9175, lng: 107.6191 },
+  };
+
   const [city, setCity] = useState<City>('Jakarta');
+  const [cityAutoSet, setCityAutoSet] = useState(false);
   const [showAll, setShowAll] = useState(false);
 
   const locationActive = locationStatus === 'granted' && userLocation !== null;
+
+  // Auto-select city based on GPS
+  useEffect(() => {
+    if (!locationActive || !userLocation || cityAutoSet) return;
+    const nearest = Object.entries(CITY_CENTERS).reduce<{ name: string; dist: number }>(
+      (best, [name, center]) => {
+        const d = haversineDistance(userLocation.lat, userLocation.lng, center.lat, center.lng);
+        return d < best.dist ? { name, dist: d } : best;
+      },
+      { name: 'Jakarta', dist: Infinity }
+    );
+    if (nearest.name === 'Bandung' || nearest.name === 'Jakarta') {
+      setCity(nearest.name as City);
+    }
+    setCityAutoSet(true);
+  }, [locationActive, userLocation, cityAutoSet]);
 
   const [headerVisible, setHeaderVisible] = useState(true);
   const lastScrollY = useRef(0);
@@ -100,8 +122,13 @@ export function HomeScreen() {
   }, []);
 
   // Top recommended: unreviewed, sorted by sentiment + proximity
+  // Filter ketat per kota — seed resto tanpa city field = Jakarta
+  const recommendedPool = city === 'Semua'
+    ? RESTAURANTS
+    : RESTAURANTS.filter(r => r.city === city || (!r.city && city === 'Jakarta'));
+
   const recommended = useMemo(() => {
-    return [...byCity]
+    return [...recommendedPool]
       .filter(r => !reviewedIds.has(r.id))
       .sort((a, b) => {
         const scoreA = sentimentMap.get(a.id) ?? 0;
@@ -114,7 +141,7 @@ export function HomeScreen() {
         return (scoreB * 0.6 + proxB * 0.4) - (scoreA * 0.6 + proxA * 0.4);
       })
       .slice(0, 8);
-  }, [byCity, reviewedIds, sentimentMap, distanceMap]);
+  }, [recommendedPool, reviewedIds, sentimentMap, distanceMap]);
 
   return (
     <div className="min-h-screen bg-bg pb-20">
@@ -206,10 +233,12 @@ export function HomeScreen() {
               <span className="text-[10px] text-textSecondary font-medium">Berdasarkan sentimen komunitas</span>
             </div>
             <div
-              className="flex gap-3 overflow-x-auto pb-2 -mx-5 px-5"
-              style={{ scrollbarWidth: 'none', scrollSnapType: 'x mandatory' }}
+              className="overflow-x-auto pb-2 -mx-5"
+              style={{ scrollbarWidth: 'none' }}
             >
+              <div className="flex gap-3" style={{ paddingLeft: '20px', paddingRight: '16px' }}>
               {recommended.map(r => {
+
                 const score = sentimentMap.get(r.id) ?? 0;
                 const dist = distanceMap?.get(r.id);
                 const label = score >= 10 ? '🔥 Trending' : score >= 5 ? '⭐ Highly Rated' : dist && dist < 1000 ? '📍 Terdekat' : '✨ Populer';
@@ -218,7 +247,7 @@ export function HomeScreen() {
                     key={r.id}
                     onClick={() => navigate('restaurant-detail', r)}
                     className="flex-shrink-0 w-44 rounded-2xl overflow-hidden relative cursor-pointer active:scale-95 transition-transform shadow-card"
-                    style={{ scrollSnapAlign: 'start', height: '220px' }}
+                    style={{ height: '220px' }}
                   >
                     <img src={r.image} alt={r.name} className="absolute inset-0 w-full h-full object-cover" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
@@ -248,6 +277,7 @@ export function HomeScreen() {
                   </div>
                 );
               })}
+              </div>
             </div>
           </div>
         )}
