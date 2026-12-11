@@ -33,7 +33,7 @@ export const Button = ({ variant = 'primary', size = 'md', fullWidth, className,
 
 // Badge
 interface BadgeProps {
-  variant?: 'verified' | 'personal' | 'failed' | 'cuisine' | 'tag' | 'purple';
+  variant?: 'verified' | 'personal' | 'failed' | 'cuisine' | 'tag' | 'espresso';
   children: React.ReactNode;
   className?: string;
 }
@@ -45,7 +45,7 @@ export const Badge = ({ variant = 'tag', children, className }: BadgeProps) => (
       'bg-sky/15 text-sky-700': variant === 'personal',
       'bg-red-100 text-red-600': variant === 'failed',
       'bg-gray-100 text-textSecondary': variant === 'cuisine' || variant === 'tag',
-      'bg-primary-soft text-primary': variant === 'purple',
+      'bg-primary-soft text-primary': variant === 'espresso',
     },
     className
   )}>
@@ -97,15 +97,15 @@ export const RatingStars = ({ rating, size = 'sm' }: { rating: number; size?: 's
 // Verified Visit Badge
 export const VerifiedBadge = ({ status }: { status: string }) => {
   if (status === 'verified') return (
-    <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-mint/15 text-emerald-700 rounded-full text-xs font-semibold">
-      <svg className="w-3 h-3" viewBox="0 0 20 20" fill="currentColor">
+    <span className="inline-flex items-center gap-1 px-3 py-1.5 bg-white text-emerald-700 rounded-full text-xs font-bold shadow-md">
+      <svg className="w-3.5 h-3.5 text-emerald-500" viewBox="0 0 20 20" fill="currentColor">
         <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/>
       </svg>
       Kunjungan Terverifikasi
     </span>
   );
   if (status === 'personal') return (
-    <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-sky/15 text-sky-700 rounded-full text-xs font-semibold">
+    <span className="inline-flex items-center gap-1 px-3 py-1.5 bg-white/90 text-sky-700 rounded-full text-xs font-bold shadow-md">
       <svg className="w-3 h-3" viewBox="0 0 20 20" fill="currentColor">
         <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/>
       </svg>

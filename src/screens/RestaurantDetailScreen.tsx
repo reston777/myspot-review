@@ -346,7 +346,7 @@ export function RestaurantDetailScreen() {
         onClose={() => setShowMap(false)}
       />
     )}
-    <div className="min-h-screen bg-bg pb-28">
+    <div className="min-h-screen bg-bg pb-4">
       {/* Cover Image — taller, more immersive */}
       <div className="relative h-64">
         <img src={r.coverImage} alt={r.name} className="w-full h-full object-cover" />
@@ -633,7 +633,7 @@ export function RestaurantDetailScreen() {
       </div>
 
       {/* Sticky CTA */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 bg-surface/95 backdrop-blur-md border-t border-border/60 px-5 py-4 pb-safe">
+      <div className="sticky bottom-0 z-30 bg-surface/95 backdrop-blur-md border-t border-border/60 px-5 py-4 pb-safe">
         {canReview ? (
           <Button size="lg" fullWidth onClick={() => startVisit(r)} className="gap-2 shadow-feature">
             <Zap className="w-5 h-5" />

@@ -9,7 +9,7 @@ import { clsx } from 'clsx';
 import { useApp } from '../store/AppContext';
 import { Button, VerifiedBadge, RatingStars } from '../components/ui';
 
-const CONFETTI_COLORS = ['#6C3BFF', '#FF6B6B', '#FFB938', '#42CBA5', '#55B9F5', '#FF8FBA'];
+const CONFETTI_COLORS = ['#1C1208', '#FF6B6B', '#FFB938', '#42CBA5', '#55B9F5', '#C96B1A'];
 
 function Confetti() {
   const [items] = useState(() =>

@@ -8,7 +8,7 @@ import type { UserLocation } from '../../store/AppContext';
 
 // Custom div icons — no asset bundling issues
 const restaurantIcon = L.divIcon({
-  html: `<div style="width:32px;height:32px;background:#7C3AED;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid white;box-shadow:0 2px 10px rgba(124,58,237,0.5)"></div>`,
+  html: `<div style="width:32px;height:32px;background:#1C1208;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid white;box-shadow:0 2px 10px rgba(28,18,8,0.5)"></div>`,
   className: '',
   iconSize: [32, 32],
   iconAnchor: [16, 32],
@@ -110,7 +110,7 @@ export function MapModal({ restaurant, userLocation, onClose }: MapModalProps) {
           {route && (
             <Polyline
               positions={route}
-              pathOptions={{ color: '#7C3AED', weight: 4, opacity: 0.8, dashArray: '8 6' }}
+              pathOptions={{ color: '#1C1208', weight: 4, opacity: 0.8, dashArray: '8 6' }}
             />
           )}
 
@@ -118,7 +118,7 @@ export function MapModal({ restaurant, userLocation, onClose }: MapModalProps) {
           {!route && userPos && (
             <Polyline
               positions={[userPos, restPos]}
-              pathOptions={{ color: '#7C3AED', weight: 3, opacity: 0.4, dashArray: '6 8' }}
+              pathOptions={{ color: '#1C1208', weight: 3, opacity: 0.4, dashArray: '6 8' }}
             />
           )}
 
