@@ -159,7 +159,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       isDraft: true,
     };
     setCurrentDraft(draft);
-    navigate('verification');
+    navigate('gps-verify');
   }, [user, navigate]);
 
   const setVerificationStatus = useCallback((gpsVerified: boolean, qrVerified: boolean) => {

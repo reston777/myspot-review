@@ -8040,6 +8040,25 @@ export const OSM_RESTAURANTS: Restaurant[] = [
     openHours: "10:00 – 21:00",
     city: "Bandung",
   },
+  {
+    id: "bdg186",
+    name: "Wheels Coffee Roasters",
+    cuisine: "Cafe",
+    address: "Jl. Prof. Eyckman No.32, Pasteur, Sukajadi, Bandung",
+    rating: 4.7,
+    reviewCount: 312,
+    priceRange: "₹₹",
+    image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=400&h=300&fit=crop&q=80",
+    coverImage: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=800&h=400&fit=crop&q=80",
+    distance: "2.1 km",
+    lat: -6.8947,
+    lng: 107.5926,
+    tags: ["Specialty Coffee", "Pour Over", "Espresso"],
+    ratings: { food: 4.6, service: 4.5, ambience: 4.8, value: 4.4 },
+    highlights: ["Single origin beans", "Roastery langsung di tempat", "Cozy & instagrammable"],
+    openHours: "08:00 – 22:00",
+    city: "Bandung",
+  },
 ];
 
 export const getOsmRestaurantById = (id: string) => OSM_RESTAURANTS.find(r => r.id === id);

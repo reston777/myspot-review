@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { MapPin, Clock, ChevronRight, BookOpen } from 'lucide-react';
+import { MapPin, Clock, ChevronRight, BookOpen, ArrowLeft } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useApp } from '../store/AppContext';
 import { Button, VerifiedBadge } from '../components/ui';
@@ -25,6 +25,12 @@ export function ArriveScreen() {
       <div className="relative h-48 overflow-hidden">
         <img src={r.coverImage || r.image} alt={r.name} className="w-full h-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/20 to-black/60" />
+        <button
+          onClick={() => navigate('restaurant-detail')}
+          className="absolute top-12 left-4 w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-md active:scale-95"
+        >
+          <ArrowLeft className="w-5 h-5 text-textPrimary" />
+        </button>
         <div className="absolute bottom-4 left-5 right-5">
           <VerifiedBadge status={visitSession?.status ?? 'personal'} />
         </div>

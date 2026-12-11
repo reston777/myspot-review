@@ -172,4 +172,5 @@ export type Screen =
   | 'publish-success'
   | 'journal'
   | 'profile'
-  | 'review-hub';
+  | 'review-hub'
+  | 'gps-verify';

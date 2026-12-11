@@ -17,6 +17,7 @@ import { PublishSuccessScreen } from './screens/PublishSuccessScreen';
 import { JournalScreen } from './screens/JournalScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
 import { ReviewHubScreen } from './screens/ReviewHubScreen';
+import { GpsVerifyScreen } from './screens/GpsVerifyScreen';
 
 const SHOW_NAV = ['home', 'journal', 'profile', 'review-hub'];
 
@@ -41,6 +42,7 @@ function AppInner() {
       case 'journal': return <JournalScreen />;
       case 'profile': return <ProfileScreen />;
       case 'review-hub': return <ReviewHubScreen />;
+      case 'gps-verify': return <GpsVerifyScreen />;
       default: return <HomeScreen />;
     }
   };
