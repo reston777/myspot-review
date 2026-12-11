@@ -50,12 +50,6 @@ const FOOD_SCORES = [
   { score: 5, emoji: '🤩', label: 'Sempurna!', color: 'text-primary', bg: 'bg-primary-soft border-primary/30' },
 ];
 
-const FOOD_PHOTOS = [
-  'https://images.unsplash.com/photo-1567529684892-09290a1b2d05?w=400&h=300&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1569050467447-ce54b3bbc37d?w=400&h=300&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&h=300&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1555072956-7758afb20e8f?w=400&h=300&fit=crop&q=80',
-];
 
 const STEPS: BiteStep[] = ['reaction', 'taste', 'score', 'capture', 'complete'];
 
@@ -351,7 +345,7 @@ export function BiteToRateScreen() {
                 onChange={handleFileSelected}
               />
 
-              {selectedPhoto && !FOOD_PHOTOS.includes(selectedPhoto) ? (
+              {selectedPhoto ? (
                 <div className="relative rounded-xl overflow-hidden aspect-video mb-2">
                   <img src={selectedPhoto} alt="Foto kamu" className="w-full h-full object-cover" />
                   <button
@@ -380,28 +374,6 @@ export function BiteToRateScreen() {
                 </div>
               )}
 
-              <div className="grid grid-cols-4 gap-2">
-                {FOOD_PHOTOS.map((url, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setSelectedPhoto(url === selectedPhoto ? null : url)}
-                    className={clsx(
-                      'aspect-square rounded-xl overflow-hidden border-2 transition-all relative',
-                      selectedPhoto === url ? 'border-primary scale-105 shadow-md' : 'border-transparent'
-                    )}
-                  >
-                    <img src={url} alt="" className="w-full h-full object-cover" />
-                    {selectedPhoto === url && (
-                      <div className="absolute inset-0 bg-primary/20 flex items-center justify-center">
-                        <div className="w-7 h-7 bg-primary rounded-full flex items-center justify-center">
-                          <Check className="w-4 h-4 text-white" />
-                        </div>
-                      </div>
-                    )}
-                  </button>
-                ))}
-              </div>
-              <p className="text-xs text-textSecondary mt-1.5">Ambil foto langsung atau pilih dari galeri</p>
             </div>
 
             <div>

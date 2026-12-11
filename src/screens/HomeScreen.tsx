@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
-import { Search, MapPin, Star, ChevronRight, Flame, CheckCircle2, Navigation, Loader2 } from 'lucide-react';
+import { Search, MapPin, Star, ChevronRight, CheckCircle2, Navigation, Loader2 } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useApp } from '../store/AppContext';
 import { RESTAURANTS } from '../data/restaurants';
@@ -87,6 +87,35 @@ export function HomeScreen() {
 
   const recentReviews = PUBLIC_REVIEWS.slice(0, 4);
 
+  // Sentiment score per restaurant
+  const sentimentMap = useMemo(() => {
+    const scores = new Map<string, number>();
+    for (const rv of PUBLIC_REVIEWS) {
+      const base = rv.reaction === 'amazing' ? 3 : rv.reaction === 'yummy' ? 2 : rv.reaction === 'good' ? 1 : 0;
+      const returnBonus = rv.experience?.wouldReturn ? 2 : 0;
+      const ratingBonus = rv.overallRating >= 4.5 ? 2 : rv.overallRating >= 4 ? 1 : 0;
+      scores.set(rv.restaurantId, (scores.get(rv.restaurantId) ?? 0) + base + returnBonus + ratingBonus);
+    }
+    return scores;
+  }, []);
+
+  // Top recommended: unreviewed, sorted by sentiment + proximity
+  const recommended = useMemo(() => {
+    return [...byCity]
+      .filter(r => !reviewedIds.has(r.id))
+      .sort((a, b) => {
+        const scoreA = sentimentMap.get(a.id) ?? 0;
+        const scoreB = sentimentMap.get(b.id) ?? 0;
+        const distA = distanceMap?.get(a.id) ?? 99999;
+        const distB = distanceMap?.get(b.id) ?? 99999;
+        // Weighted: 60% sentiment, 40% proximity (normalized to 5km)
+        const proxA = Math.max(0, 1 - distA / 5000) * 10;
+        const proxB = Math.max(0, 1 - distB / 5000) * 10;
+        return (scoreB * 0.6 + proxB * 0.4) - (scoreA * 0.6 + proxA * 0.4);
+      })
+      .slice(0, 8);
+  }, [byCity, reviewedIds, sentimentMap, distanceMap]);
+
   return (
     <div className="min-h-screen bg-bg pb-20">
       {/* Header */}
@@ -166,27 +195,59 @@ export function HomeScreen() {
       </div>
 
       <div className="px-5 pt-5 pb-4 space-y-7">
-        {/* Hero Banner */}
-        {!search && (
-          <div className="bg-gradient-to-br from-primary via-purple-600 to-berry rounded-3xl p-6 text-white relative overflow-hidden shadow-feature">
-            {/* decorative circles */}
-            <div className="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/10" />
-            <div className="absolute -right-2 bottom-6 w-20 h-20 rounded-full bg-white/8" />
-            <div className="absolute right-16 top-4 w-10 h-10 rounded-full bg-white/12" />
-            <div className="relative">
-              <span className="inline-block text-xs font-bold bg-white/20 px-3 py-1 rounded-full mb-3 tracking-wide uppercase">
-                Mulai petualangan kulinermu
-              </span>
-              <h2 className="text-[1.6rem] font-extrabold leading-tight mb-4">
-                Review makananmu.<br/>Bantu teman pilih tempat makan!
-              </h2>
-              <button
-                onClick={() => navigate('restaurant-detail', RESTAURANTS[0])}
-                className="inline-flex items-center gap-2 bg-white text-primary px-5 py-2.5 rounded-full text-sm font-bold active:scale-95 transition-transform shadow-sm"
-              >
-                <Flame className="w-4 h-4" />
-                Yuk Review!
-              </button>
+        {/* Recommended Carousel */}
+        {!search && recommended.length > 0 && (
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <p className="text-[10px] font-bold text-primary uppercase tracking-widest mb-0.5">Rekomendasi Untukmu</p>
+                <h2 className="text-xl font-bold text-textPrimary leading-none">Wajib Dicoba! 🔥</h2>
+              </div>
+              <span className="text-[10px] text-textSecondary font-medium">Berdasarkan sentimen komunitas</span>
+            </div>
+            <div
+              className="flex gap-3 overflow-x-auto pb-2 -mx-5 px-5"
+              style={{ scrollbarWidth: 'none', scrollSnapType: 'x mandatory' }}
+            >
+              {recommended.map(r => {
+                const score = sentimentMap.get(r.id) ?? 0;
+                const dist = distanceMap?.get(r.id);
+                const label = score >= 10 ? '🔥 Trending' : score >= 5 ? '⭐ Highly Rated' : dist && dist < 1000 ? '📍 Terdekat' : '✨ Populer';
+                return (
+                  <div
+                    key={r.id}
+                    onClick={() => navigate('restaurant-detail', r)}
+                    className="flex-shrink-0 w-44 rounded-2xl overflow-hidden relative cursor-pointer active:scale-95 transition-transform shadow-card"
+                    style={{ scrollSnapAlign: 'start', height: '220px' }}
+                  >
+                    <img src={r.image} alt={r.name} className="absolute inset-0 w-full h-full object-cover" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                    {/* Top label */}
+                    <div className="absolute top-2.5 left-2.5">
+                      <span className="text-[10px] font-bold bg-black/50 backdrop-blur-sm text-white px-2 py-0.5 rounded-full">
+                        {label}
+                      </span>
+                    </div>
+                    {/* Bottom info */}
+                    <div className="absolute bottom-0 left-0 right-0 p-3">
+                      <p className="text-white font-bold text-sm leading-tight mb-0.5 line-clamp-1">{r.name}</p>
+                      <p className="text-white/70 text-[11px] mb-2">{r.cuisine} · {dist ? formatDistance(dist) : r.distance}</p>
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-1">
+                          <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
+                          <span className="text-white text-[11px] font-semibold">{r.rating}</span>
+                        </div>
+                        <button
+                          onClick={e => { e.stopPropagation(); navigate('restaurant-detail', r); }}
+                          className="text-[10px] font-bold bg-white text-primary px-2.5 py-1 rounded-full active:scale-95"
+                        >
+                          Review!
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}

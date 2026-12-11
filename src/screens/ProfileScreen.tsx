@@ -1,4 +1,4 @@
-import { CheckCircle2, Trophy, ChevronRight, Utensils, Star } from 'lucide-react';
+import { CheckCircle2, Trophy, ChevronRight, Utensils, Star, RotateCcw } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useApp } from '../store/AppContext';
 import { Card } from '../components/ui';
@@ -10,7 +10,7 @@ const TASTE_TAG_LABELS: Record<string, string> = {
 };
 
 export function ProfileScreen() {
-  const { user, getJournalReviews, navigate } = useApp();
+  const { user, getJournalReviews, navigate, clearAllReviews } = useApp();
   const reviews = getJournalReviews();
   const published = reviews.filter(r => r.isPublished).length;
   const verified = reviews.filter(r => r.verificationStatus === 'verified').length;
@@ -167,6 +167,21 @@ export function ProfileScreen() {
             </button>
           ))}
         </Card>
+
+        {/* Demo Reset — tampil hanya kalau ada review */}
+        {published > 0 && (
+          <button
+            onClick={() => {
+              if (window.confirm('Reset semua data review untuk demo ulang?')) {
+                clearAllReviews();
+              }
+            }}
+            className="w-full flex items-center justify-center gap-2 py-3 text-xs text-textSecondary/50 hover:text-red-400 transition-colors"
+          >
+            <RotateCcw className="w-3 h-3" />
+            Reset Demo
+          </button>
+        )}
       </div>
     </div>
   );

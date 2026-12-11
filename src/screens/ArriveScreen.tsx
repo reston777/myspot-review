@@ -100,7 +100,6 @@ export function ArriveScreen() {
               <div key={item.label} className="flex items-center gap-2">
                 <span className="text-base">{item.emoji}</span>
                 <span className="text-sm text-textSecondary">{item.label}</span>
-                <span className="ml-auto text-xs text-textSecondary">Opsional</span>
               </div>
             ))}
           </div>

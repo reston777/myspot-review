@@ -70,6 +70,7 @@ interface AppActions {
   getJournalReviews: () => Review[];
   resumeDraft: (review: Review) => void;
   discardDraft: () => void;
+  clearAllReviews: () => void;
 }
 
 const AppContext = createContext<AppState & AppActions | null>(null);
@@ -96,6 +97,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(reviews)); } catch {}
   }, [reviews]);
+
+  // Auto-request GPS on app open
+  useEffect(() => {
+    if (navigator.geolocation) {
+      setLocationStatus('requesting');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy });
+          setLocationStatus('granted');
+        },
+        (err) => {
+          setLocationStatus(err.code === err.PERMISSION_DENIED ? 'denied' : 'unavailable');
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      );
+    } else {
+      setLocationStatus('unavailable');
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (currentDraft) {
@@ -296,6 +317,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     navigate('home');
   }, [navigate]);
 
+  const clearAllReviews = useCallback(() => {
+    setReviews([]);
+    setCurrentDraft(null);
+    setVisitSession(null);
+    try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem('myspot_draft'); } catch {}
+  }, []);
+
   return (
     <AppContext.Provider value={{
       screen, selectedRestaurant, visitSession, currentDraft, reviewMode,
@@ -304,7 +332,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       updateDraftImpression, updateDraftExperience, updateDraftNote,
       updateDraftOrder, updateDraftWait, updateDraftEnjoy, updateDraftLeave,
       finishVisit, saveDraftToJournal, publishReview,
-      addToast, removeToast, getJournalReviews, resumeDraft, discardDraft,
+      addToast, removeToast, getJournalReviews, resumeDraft, discardDraft, clearAllReviews,
     }}>
       {children}
     </AppContext.Provider>
