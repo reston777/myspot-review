@@ -48,13 +48,29 @@ const REACTIONS: Record<string, string> = {
   amazing: '🤩', yummy: '😋', good: '🙂', okay: '😐'
 };
 
+function calcPoints(draft: NonNullable<ReturnType<typeof useApp>['currentDraft']>, verified: boolean) {
+  let pts = 30; // base publish
+  if (verified) pts += 20;
+  const imp = draft.foodImpressions?.[0];
+  if (imp?.photos && imp.photos.length > 0) pts += 15;
+  if (draft.overallNote) pts += 10;
+  if (imp?.tasteTags && imp.tasteTags.length > 0) pts += 10;
+  if (draft.experience?.ambience) pts += 5;
+  return pts;
+}
+
 export function PublishSuccessScreen() {
   const { currentDraft, selectedRestaurant: r, visitSession, navigate } = useApp();
   const [showConfetti, setShowConfetti] = useState(true);
   const [animateIn, setAnimateIn] = useState(false);
+  const [showPoints, setShowPoints] = useState(false);
+
+  const verified = visitSession?.status === 'verified';
+  const points = currentDraft ? calcPoints(currentDraft, verified) : 0;
 
   useEffect(() => {
     setTimeout(() => setAnimateIn(true), 100);
+    setTimeout(() => setShowPoints(true), 800);
     setTimeout(() => setShowConfetti(false), 4000);
   }, []);
 
@@ -123,8 +139,24 @@ export function PublishSuccessScreen() {
           )}
         </div>
 
+        {/* Poin earned */}
+        <div className={`transition-all duration-500 ${showPoints ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+          <div className="bg-gradient-to-r from-primary/10 to-primary/5 rounded-2xl p-4 border border-primary/20 flex items-center justify-between">
+            <div>
+              <p className="text-xs text-textSecondary font-medium">Poin yang kamu dapatkan</p>
+              <p className="text-2xl font-bold text-primary mt-0.5">+{points} <span className="text-sm font-semibold">poin</span></p>
+            </div>
+            <div className="text-right space-y-0.5">
+              <div className="text-xs text-textSecondary">📝 Review publish <span className="text-primary font-semibold">+30</span></div>
+              {verified && <div className="text-xs text-textSecondary">📍 GPS verified <span className="text-primary font-semibold">+20</span></div>}
+              {imp?.photos && imp.photos.length > 0 && <div className="text-xs text-textSecondary">📸 Upload foto <span className="text-primary font-semibold">+15</span></div>}
+              {currentDraft.overallNote && <div className="text-xs text-textSecondary">✍️ Tulis catatan <span className="text-primary font-semibold">+10</span></div>}
+            </div>
+          </div>
+        </div>
+
         {/* Achievement unlock */}
-        {visitSession?.status === 'verified' && (
+        {verified && (
           <div className="bg-gradient-to-r from-mango/20 to-primary/10 rounded-2xl p-4 flex items-center gap-3 border border-mango/30 animate-fade-in">
             <span className="text-2xl">🏆</span>
             <div>

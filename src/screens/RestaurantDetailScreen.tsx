@@ -565,7 +565,28 @@ export function RestaurantDetailScreen() {
                 Ulasan ({publicReviews.length})
               </h3>
             </div>
+            {publicReviews.length > 0 && publicReviews.length < 5 && (
+              <span className="text-xs bg-primary-soft text-primary font-semibold px-2.5 py-1 rounded-full">
+                Baru {publicReviews.length} reviewer · Jadilah ke-{publicReviews.length + 1}!
+              </span>
+            )}
+            {publicReviews.length >= 5 && (
+              <span className="text-xs text-textSecondary">
+                {publicReviews.length} orang sudah review di sini
+              </span>
+            )}
           </div>
+
+          {publicReviews.length === 0 && (
+            <div className="bg-primary-soft border border-primary/20 rounded-2xl p-6 flex flex-col items-center text-center gap-3 mb-3">
+              <span className="text-3xl">✍️</span>
+              <div>
+                <p className="text-sm font-bold text-primary">Jadilah reviewer pertama!</p>
+                <p className="text-xs text-textSecondary mt-1">Belum ada yang review di sini. Review kamu akan jadi referensi pertama untuk komunitas.</p>
+              </div>
+            </div>
+          )}
+
           <div className="space-y-3">
             {displayedReviews.map(rev => (
               <Card key={rev.id} className="p-4">
