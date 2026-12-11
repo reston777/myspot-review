@@ -52,7 +52,7 @@ function calcPoints(draft: NonNullable<ReturnType<typeof useApp>['currentDraft']
   let pts = 30; // base publish
   if (verified) pts += 20;
   const imp = draft.foodImpressions?.[0];
-  if (imp?.photos && imp.photos.length > 0) pts += 15;
+  if (draft.photos && draft.photos.length > 0) pts += 15;
   if (draft.overallNote) pts += 10;
   if (imp?.tasteTags && imp.tasteTags.length > 0) pts += 10;
   if (draft.experience?.ambience) pts += 5;
@@ -163,7 +163,7 @@ export function PublishSuccessScreen() {
             <div className="text-right space-y-0.5">
               <div className="text-xs text-textSecondary">📝 Review publish <span className="text-primary font-semibold">+30</span></div>
               {verified && <div className="text-xs text-textSecondary">📍 GPS verified <span className="text-primary font-semibold">+20</span></div>}
-              {imp?.photos && imp.photos.length > 0 && <div className="text-xs text-textSecondary">📸 Upload foto <span className="text-primary font-semibold">+15</span></div>}
+              {currentDraft.photos && currentDraft.photos.length > 0 && <div className="text-xs text-textSecondary">📸 Upload foto <span className="text-primary font-semibold">+15</span></div>}
               {currentDraft.overallNote && <div className="text-xs text-textSecondary">✍️ Tulis catatan <span className="text-primary font-semibold">+10</span></div>}
             </div>
           </div>

@@ -57,12 +57,14 @@ export const Badge = ({ variant = 'tag', children, className }: BadgeProps) => (
 interface CardProps {
   children: React.ReactNode;
   className?: string;
+  style?: React.CSSProperties;
   onClick?: () => void;
   hover?: boolean;
 }
-export const Card = ({ children, className, onClick, hover }: CardProps) => (
+export const Card = ({ children, className, style, onClick, hover }: CardProps) => (
   <div
     onClick={onClick}
+    style={style}
     className={clsx(
       'bg-surface rounded-2xl shadow-card border border-border/40',
       hover && 'cursor-pointer hover:shadow-card-hover transition-all duration-150 active:scale-[0.97]',
