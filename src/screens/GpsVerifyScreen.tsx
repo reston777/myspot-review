@@ -23,8 +23,8 @@ export function GpsVerifyScreen() {
   const [distance, setDistance] = useState<number | null>(null);
 
   useEffect(() => {
-    if (!r?.lat || !r?.lng) {
-      // Resto tidak punya koordinat → langsung verifikasi (fallback)
+    // bypassGps: langsung auto-verified tanpa cek jarak
+    if (!r?.lat || !r?.lng || r?.bypassGps) {
       const t1 = setTimeout(() => setPhase('found'), 1800);
       const t2 = setTimeout(() => setPhase('verified'), 2800);
       const t3 = setTimeout(() => { setVerificationStatus(true, true); navigate('arrive'); }, 3800);

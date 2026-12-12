@@ -8043,6 +8043,7 @@ export const OSM_RESTAURANTS: Restaurant[] = [
   {
     id: "bdg186",
     name: "Wheels Coffee Roasters",
+    bypassGps: true,
     cuisine: "Cafe",
     address: "Jl. Prof. Eyckman No.32, Pasteur, Sukajadi, Bandung",
     rating: 4.7,
@@ -8063,6 +8064,7 @@ export const OSM_RESTAURANTS: Restaurant[] = [
     id: "bdg187",
     name: "Wheels Coffee Roasters - Juanda (Dago)",
     featured: true,
+    bypassGps: true,
     cuisine: "Cafe",
     address: "Jl. Ir. H. Juanda (Dago), Bandung",
     rating: 4.7,

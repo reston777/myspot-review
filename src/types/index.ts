@@ -24,6 +24,7 @@ export interface Restaurant {
   openHours: string;
   city?: string;
   featured?: boolean;
+  bypassGps?: boolean;
 }
 
 export type Reaction = 'amazing' | 'yummy' | 'good' | 'okay' | 'not-for-me';
