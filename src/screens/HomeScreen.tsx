@@ -150,12 +150,13 @@ export function HomeScreen() {
     <div className="min-h-screen bg-bg pb-20">
       {/* Header */}
       <div className={`bg-surface/95 backdrop-blur-md px-5 pt-5 pb-4 sticky top-0 z-20 border-b border-border/60 transition-transform duration-300 ${headerVisible ? 'translate-y-0' : '-translate-y-full'}`}>
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center justify-between mb-1">
           <div>
-            <div className="flex items-center gap-1.5 mb-0.5">
-              <span className="text-2xl font-extrabold tracking-tight text-primary">bite-to-rate</span>
-            </div>
-            <p className="text-xs text-textSecondary font-medium">by myspot.id</p>
+            <img
+              src="/logo-bite-to-rate.webp"
+              alt="bite-to-rate by myspot.id"
+              className="h-[74px] w-auto -ml-2"
+            />
           </div>
           <div className="flex items-center gap-2.5">
             {/* Location indicator */}
