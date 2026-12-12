@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowLeft, MapPin, Clock, Star, ChevronRight, MessageSquare, Navigation, Zap } from 'lucide-react';
 import { useApp, reviewCooldown } from '../store/AppContext';
 import { getReviewsByRestaurant } from '../data/reviews';
-import { Card, RatingStars, VerifiedBadge, Button } from '../components/ui';
+import { Card, RatingStars, VerifiedBadge, Button, PriceLevel } from '../components/ui';
 import { MapModal } from '../components/ui/MapModal';
 import type { Review } from '../types';
 import { getCommunityJourneyStats } from '../data/communityJourneyStats';
@@ -366,7 +366,7 @@ export function RestaurantDetailScreen() {
           <h1 className="text-[1.6rem] font-extrabold text-white mb-1.5 leading-tight">{r.name}</h1>
           <div className="flex items-center gap-2">
             <span className="bg-white/25 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1 rounded-full">{r.cuisine}</span>
-            <span className="text-white/80 text-sm font-medium">{r.priceRange}</span>
+            <PriceLevel value={r.priceRange} className="[&_.material-icons-round]:text-white/90" />
             <div className="flex items-center gap-1 ml-auto bg-black/40 backdrop-blur-sm px-2.5 py-1 rounded-full">
               <Star className="w-3.5 h-3.5 text-mango fill-mango" />
               <span className="text-white text-xs font-bold">{r.rating}</span>

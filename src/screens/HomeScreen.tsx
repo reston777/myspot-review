@@ -4,7 +4,7 @@ import { clsx } from 'clsx';
 import { useApp } from '../store/AppContext';
 import { RESTAURANTS } from '../data/restaurants';
 import { PUBLIC_REVIEWS } from '../data/reviews';
-import { Card, Badge, RatingStars, VerifiedBadge } from '../components/ui';
+import { Card, Badge, RatingStars, VerifiedBadge, PriceLevel } from '../components/ui';
 
 const REACTIONS: Record<string, string> = {
   amazing: '🤩', yummy: '😋', good: '🙂', okay: '😐'
@@ -332,7 +332,7 @@ export function HomeScreen() {
                     </div>
                     <div className="flex items-center gap-1.5 mt-1">
                       <Badge variant="cuisine">{r.cuisine}</Badge>
-                      <span className="text-xs text-textSecondary font-medium">{r.priceRange}</span>
+                      <PriceLevel value={r.priceRange} />
                     </div>
                     <div className="flex items-center gap-1.5 mt-1.5">
                       <RatingStars rating={r.rating} />
@@ -396,7 +396,7 @@ export function HomeScreen() {
                   </div>
                   <div className="p-3">
                     <h3 className="font-bold text-xs text-textPrimary truncate leading-snug">{r.name}</h3>
-                    <p className="text-[10px] text-textSecondary mt-0.5">{r.cuisine} · {r.priceRange}</p>
+                    <p className="text-[10px] text-textSecondary mt-0.5 flex items-center gap-1">{r.cuisine} · <PriceLevel value={r.priceRange} /></p>
                   </div>
                 </div>
               ))}

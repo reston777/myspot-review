@@ -1,6 +1,18 @@
 import React from 'react';
 import { clsx } from 'clsx';
 
+// PriceLevel — coin icons dari Material Icons Round
+export const PriceLevel = ({ value, className }: { value: string; className?: string }) => {
+  const count = value.length; // '₹' = 1, '₹₹' = 2, dst
+  return (
+    <span className={clsx('inline-flex items-center gap-0.5', className)}>
+      {Array.from({ length: count }).map((_, i) => (
+        <span key={i} className="material-icons-round text-[13px] text-caramel leading-none">monetization_on</span>
+      ))}
+    </span>
+  );
+};
+
 // Button
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
