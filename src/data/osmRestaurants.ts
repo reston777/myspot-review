@@ -8059,6 +8059,25 @@ export const OSM_RESTAURANTS: Restaurant[] = [
     openHours: "08:00 – 22:00",
     city: "Bandung",
   },
+  {
+    id: "bdg187",
+    name: "Wheels Coffee Roasters - Juanda (Dago)",
+    cuisine: "Cafe",
+    address: "Jl. Ir. H. Juanda (Dago), Bandung",
+    rating: 4.7,
+    reviewCount: 198,
+    priceRange: "₹₹",
+    image: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=400&h=300&fit=crop&q=80",
+    coverImage: "https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=800&h=400&fit=crop&q=80",
+    distance: "1.8 km",
+    lat: -6.8815912,
+    lng: 107.6159853,
+    tags: ["Specialty Coffee", "Pour Over", "Dago"],
+    ratings: { food: 4.6, service: 4.5, ambience: 4.8, value: 4.4 },
+    highlights: ["Lokasi strategis di Dago", "Single origin beans", "Cozy & instagrammable"],
+    openHours: "08:00 – 22:00",
+    city: "Bandung",
+  },
 ];
 
 export const getOsmRestaurantById = (id: string) => OSM_RESTAURANTS.find(r => r.id === id);
