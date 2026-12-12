@@ -131,6 +131,9 @@ export function HomeScreen() {
     return [...recommendedPool]
       .filter(r => !reviewedIds.has(r.id))
       .sort((a, b) => {
+        // Featured restaurants always first
+        if (a.featured && !b.featured) return -1;
+        if (!a.featured && b.featured) return 1;
         const scoreA = sentimentMap.get(a.id) ?? 0;
         const scoreB = sentimentMap.get(b.id) ?? 0;
         const distA = distanceMap?.get(a.id) ?? 99999;

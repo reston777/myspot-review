@@ -8062,6 +8062,7 @@ export const OSM_RESTAURANTS: Restaurant[] = [
   {
     id: "bdg187",
     name: "Wheels Coffee Roasters - Juanda (Dago)",
+    featured: true,
     cuisine: "Cafe",
     address: "Jl. Ir. H. Juanda (Dago), Bandung",
     rating: 4.7,
