@@ -55,7 +55,7 @@ export function RegisterScreen() {
 
         {/* Step indicator */}
         <div className="flex gap-2 mt-5">
-          {(['info', 'creds'] as const).map((s, i) => (
+          {(['info', 'creds'] as const).map((s, _i) => (
             <div
               key={s}
               className="h-1.5 rounded-full transition-all duration-300"

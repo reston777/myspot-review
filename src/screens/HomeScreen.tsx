@@ -4,11 +4,8 @@ import { clsx } from 'clsx';
 import { useApp } from '../store/AppContext';
 import { RESTAURANTS } from '../data/restaurants';
 import { PUBLIC_REVIEWS } from '../data/reviews';
-import { Card, Badge, RatingStars, VerifiedBadge, PriceLevel } from '../components/ui';
+import { Badge, PriceLevel } from '../components/ui';
 
-const REACTIONS: Record<string, string> = {
-  amazing: '🤩', yummy: '😋', good: '🙂', okay: '😐'
-};
 
 const CITIES = ['Semua', 'Jakarta', 'Bandung', 'Surabaya'] as const;
 type City = typeof CITIES[number];
@@ -108,7 +105,6 @@ export function HomeScreen() {
   const LIMIT = 20;
   const displayed = showAll ? sorted : sorted.slice(0, LIMIT);
 
-  const recentReviews = PUBLIC_REVIEWS.slice(0, 4);
 
   // Sentiment score per restaurant
   const sentimentMap = useMemo(() => {

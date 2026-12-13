@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Star, BookOpen, ArrowLeft } from 'lucide-react';
+import { CheckCircle2, BookOpen, ArrowLeft } from 'lucide-react';
 
 const TASTE_TAG_LABELS: Record<string, string> = {
   rich: 'Kaya Rasa', crispy: 'Renyah', creamy: 'Creamy', fresh: 'Segar',

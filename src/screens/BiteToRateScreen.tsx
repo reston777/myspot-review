@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { ArrowLeft, Camera, ChevronRight, X, Check, Zap, Plus, Image, ArrowRight } from 'lucide-react';
+import { ArrowLeft, Camera, ChevronRight, X, Check, Plus, Image, ArrowRight } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useApp } from '../store/AppContext';
 import { Button, AutosaveIndicator, VerifiedBadge } from '../components/ui';
