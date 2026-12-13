@@ -1,4 +1,4 @@
-import { CheckCircle2, Trophy, ChevronRight, Utensils, Star, RotateCcw } from 'lucide-react';
+import { CheckCircle2, Trophy, ChevronRight, Utensils, Star, RotateCcw, Settings, Bell } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useApp } from '../store/AppContext';
 import { Card } from '../components/ui';
@@ -17,8 +17,19 @@ export function ProfileScreen() {
 
   return (
     <div className="min-h-screen bg-bg pb-24">
+      {/* Top bar with notif + settings */}
+      <div className="flex items-center justify-end gap-1 px-4 pt-4 pb-0">
+        <button onClick={() => navigate('notifications')} className="w-9 h-9 rounded-full hover:bg-gray-100 flex items-center justify-center transition-colors relative">
+          <Bell className="w-5 h-5 text-textSecondary" />
+          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary" />
+        </button>
+        <button onClick={() => navigate('settings')} className="w-9 h-9 rounded-full hover:bg-gray-100 flex items-center justify-center transition-colors">
+          <Settings className="w-5 h-5 text-textSecondary" />
+        </button>
+      </div>
+
       {/* Profile header */}
-      <div className="bg-gradient-to-b from-primary/12 to-transparent px-5 pt-5 pb-6">
+      <div className="bg-gradient-to-b from-primary/12 to-transparent px-5 pt-3 pb-6">
         <div className="flex items-start gap-4 mb-5">
           <div className="relative">
             <img src={user.avatar} alt={user.name} className="w-20 h-20 rounded-full object-cover ring-2 ring-white ring-offset-2 shadow-card" />

@@ -178,4 +178,6 @@ export type Screen =
   | 'journal'
   | 'profile'
   | 'review-hub'
-  | 'gps-verify';
+  | 'gps-verify'
+  | 'settings'
+  | 'notifications';
