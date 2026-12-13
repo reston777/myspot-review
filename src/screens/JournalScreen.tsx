@@ -20,8 +20,13 @@ function JournalCard({ review, onResume, onView }: {
   const r = getRestaurantById(review.restaurantId);
   const imp = review.foodImpressions?.[0];
 
+  const handleCardClick = () => {
+    if (review.isPublished) onView?.();
+    else if (review.isDraft) onResume?.();
+  };
+
   return (
-    <Card className="overflow-hidden" hover>
+    <Card className="overflow-hidden" hover onClick={handleCardClick}>
       <div className="flex gap-3 p-4">
         {r && <img src={r.image} alt={r.name} className="w-16 h-16 rounded-xl object-cover flex-shrink-0" />}
         <div className="flex-1 min-w-0">

@@ -78,7 +78,12 @@ const AppContext = createContext<AppState & AppActions | null>(null);
 const STORAGE_KEY = 'myspot_reviews';
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [screen, setScreen] = useState<Screen>('home');
+  const initialScreen: Screen = (() => {
+    if (localStorage.getItem('btr_logged_in')) return 'home';
+    if (localStorage.getItem('btr_onboarded')) return 'login';
+    return 'onboarding';
+  })();
+  const [screen, setScreen] = useState<Screen>(initialScreen);
   const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant | null>(null);
   const [visitSession, setVisitSession] = useState<VisitSession | null>(null);
   const [currentDraft, setCurrentDraft] = useState<Partial<Review> | null>(null);

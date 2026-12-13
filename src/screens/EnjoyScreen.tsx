@@ -22,21 +22,37 @@ const SERVICE_TAGS = [
   { id: 'professional', label: '💼 Profesional' },
 ];
 
-function QuickRating({ value, onChange }: { value?: number; onChange: (v: number) => void }) {
+function getRatingLabel(value: number | undefined, type: 'ambience' | 'service'): string | null {
+  if (!value) return null;
+  if (type === 'ambience') {
+    if (value <= 2) return 'Kurang nyaman';
+    if (value <= 4) return 'Nyaman banget';
+    return 'Betah & super nyaman';
+  }
+  if (value <= 2) return 'Masih kurang';
+  if (value <= 4) return 'Cukup baik';
+  return 'Sempurna';
+}
+
+function QuickRating({ value, onChange, labelType = 'ambience' }: { value?: number; onChange: (v: number) => void; labelType?: 'ambience' | 'service' }) {
+  const label = getRatingLabel(value, labelType);
   return (
-    <div className="flex gap-1.5">
-      {[1, 2, 3, 4, 5].map(n => (
-        <button
-          key={n}
-          onClick={() => onChange(value === n ? 0 : n)}
-          className={clsx(
-            'w-8 h-8 rounded-full text-xs font-bold transition-all flex-shrink-0',
-            (value ?? 0) >= n ? 'bg-primary text-white' : 'bg-gray-100 text-textSecondary hover:bg-primary/20'
-          )}
-        >
-          {n}
-        </button>
-      ))}
+    <div className="flex flex-col items-end gap-1">
+      <div className="flex gap-1.5">
+        {[1, 2, 3, 4, 5].map(n => (
+          <button
+            key={n}
+            onClick={() => onChange(value === n ? 0 : n)}
+            className={clsx(
+              'w-8 h-8 rounded-full text-xs font-bold transition-all flex-shrink-0',
+              (value ?? 0) >= n ? 'bg-primary text-white' : 'bg-gray-100 text-textSecondary hover:bg-primary/20'
+            )}
+          >
+            {n}
+          </button>
+        ))}
+      </div>
+      {label && <span className="text-[10px] text-primary font-semibold">{label}</span>}
     </div>
   );
 }
@@ -157,7 +173,7 @@ export function EnjoyScreen() {
 
           <div className="flex items-center justify-between gap-3">
             <span className="text-sm text-textSecondary">Kualitas pelayanan</span>
-            <QuickRating value={serviceQuality} onChange={handleServiceQuality} />
+            <QuickRating value={serviceQuality} onChange={handleServiceQuality} labelType="service" />
           </div>
         </div>
       </div>

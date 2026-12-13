@@ -159,6 +159,9 @@ export interface PublicReview {
 }
 
 export type Screen =
+  | 'onboarding'
+  | 'login'
+  | 'register'
   | 'home'
   | 'restaurant-detail'
   | 'verification'

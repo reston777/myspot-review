@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { X, Navigation } from 'lucide-react';
+import { ArrowLeft, Navigation } from 'lucide-react';
 import { MapContainer, TileLayer, Marker, Polyline, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -22,15 +22,17 @@ const userIcon = L.divIcon({
   iconAnchor: [8, 8],
 });
 
-function MapFitter({ positions }: { positions: [number, number][] }) {
+function MapResizer({ positions }: { positions: [number, number][] }) {
   const map = useMap();
   useEffect(() => {
-    if (positions.length < 2) {
-      map.setView(positions[0], 16);
-      return;
-    }
-    map.fitBounds(L.latLngBounds(positions), { padding: [56, 56], maxZoom: 16 });
-  }, [map]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Dua kali invalidateSize untuk pastikan Leaflet tahu dimensi container yang benar
+    const t1 = setTimeout(() => map.invalidateSize(), 100);
+    const t2 = setTimeout(() => {
+      map.invalidateSize();
+      map.fitBounds(L.latLngBounds(positions), { padding: [60, 60], maxZoom: 16, animate: false });
+    }, 500);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
 
@@ -45,16 +47,17 @@ export function MapModal({ restaurant, userLocation, onClose }: MapModalProps) {
   const [routeLoading, setRouteLoading] = useState(false);
 
   const restPos: [number, number] = [restaurant.lat, restaurant.lng];
-  const userPos: [number, number] | null = userLocation
-    ? [userLocation.lat, userLocation.lng]
-    : null;
 
-  const mapPositions: [number, number][] = userPos ? [restPos, userPos] : [restPos];
+  // Gunakan lokasi context (dari review flow GPS) atau simulasi posisi dekat resto untuk prototype
+  const userPos: [number, number] = userLocation
+    ? [userLocation.lat, userLocation.lng]
+    : [restaurant.lat - 0.006, restaurant.lng - 0.008];
+
+  const mapPositions: [number, number][] = [restPos, userPos];
 
   const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${restaurant.lat},${restaurant.lng}`;
 
   useEffect(() => {
-    if (!userPos) return;
     setRouteLoading(true);
     const url = `https://router.project-osrm.org/route/v1/driving/${userPos[1]},${userPos[0]};${restPos[1]},${restPos[0]}?geometries=geojson&overview=full`;
     fetch(url)
@@ -69,7 +72,7 @@ export function MapModal({ restaurant, userLocation, onClose }: MapModalProps) {
       })
       .catch(() => {})
       .finally(() => setRouteLoading(false));
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [userPos?.[0], userPos?.[1]]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-bg">
@@ -79,7 +82,7 @@ export function MapModal({ restaurant, userLocation, onClose }: MapModalProps) {
           onClick={onClose}
           className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center active:scale-90 transition-transform flex-shrink-0"
         >
-          <X className="w-4 h-4 text-textPrimary" />
+          <ArrowLeft className="w-5 h-5 text-textPrimary" />
         </button>
         <div className="flex-1 min-w-0">
           <p className="text-[10px] font-bold text-textSecondary uppercase tracking-widest">Lokasi Restoran</p>
@@ -91,11 +94,11 @@ export function MapModal({ restaurant, userLocation, onClose }: MapModalProps) {
       </div>
 
       {/* Map */}
-      <div className="flex-1 relative">
+      <div className="relative" style={{ height: 'calc(100dvh - 90px)' }}>
         <MapContainer
           center={restPos}
           zoom={15}
-          className="w-full h-full"
+          style={{ width: '100%', height: '100%' }}
           zoomControl={false}
           attributionControl={false}
         >
@@ -104,7 +107,7 @@ export function MapModal({ restaurant, userLocation, onClose }: MapModalProps) {
             attribution='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           />
 
-          <MapFitter positions={mapPositions} />
+          <MapResizer positions={mapPositions} />
 
           {/* Route line */}
           {route && (

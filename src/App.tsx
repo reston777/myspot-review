@@ -2,6 +2,9 @@ import { AppProvider, useApp } from './store/AppContext';
 import type { Screen } from './types';
 import { BottomNav } from './components/navigation/BottomNav';
 import { ToastContainer } from './components/ui';
+import { OnboardingScreen } from './screens/OnboardingScreen';
+import { LoginScreen } from './screens/LoginScreen';
+import { RegisterScreen } from './screens/RegisterScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { RestaurantDetailScreen } from './screens/RestaurantDetailScreen';
 import { VerificationScreen } from './screens/VerificationScreen';
@@ -24,8 +27,10 @@ const SHOW_NAV = ['home', 'journal', 'profile', 'review-hub'];
 
 const TAB_SCREENS: Screen[] = ['home', 'journal', 'profile', 'review-hub'];
 const SLIDE_UP_SCREENS: Screen[] = ['restaurant-detail', 'arrive', 'gps-verify', 'verification'];
+const FULLSCREEN_SCREENS: Screen[] = ['onboarding', 'login', 'register'];
 
 function getTransitionClass(s: Screen): string {
+  if (FULLSCREEN_SCREENS.includes(s)) return 'screen-fade';
   if (TAB_SCREENS.includes(s)) return 'screen-fade';
   if (SLIDE_UP_SCREENS.includes(s)) return 'screen-slide-up';
   if (s === 'publish-success') return 'screen-scale-up';
@@ -37,6 +42,9 @@ function AppInner() {
 
   const renderScreen = () => {
     switch (screen) {
+      case 'onboarding': return <OnboardingScreen />;
+      case 'login': return <LoginScreen />;
+      case 'register': return <RegisterScreen />;
       case 'home': return <HomeScreen />;
       case 'restaurant-detail': return <RestaurantDetailScreen />;
       case 'verification': return <VerificationScreen />;

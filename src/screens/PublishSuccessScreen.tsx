@@ -155,7 +155,7 @@ export function PublishSuccessScreen() {
 
         {/* Poin earned */}
         <div className={`transition-all duration-500 ${showPoints ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
-          <div className="bg-gradient-to-r from-primary/10 to-primary/5 rounded-2xl p-4 border border-primary/20 flex items-center justify-between">
+          <div className="bg-white rounded-2xl p-4 border border-border flex items-center justify-between">
             <div>
               <p className="text-xs text-textSecondary font-medium">Poin yang kamu dapatkan</p>
               <p className="text-2xl font-bold text-primary mt-0.5">+{displayedPoints} <span className="text-sm font-semibold">poin</span></p>
@@ -185,15 +185,6 @@ export function PublishSuccessScreen() {
           <Button fullWidth size="lg" onClick={() => navigate('journal')} className="gap-2">
             <BookOpen className="w-5 h-5" />
             Lihat di Jurnalku
-          </Button>
-          <Button
-            fullWidth
-            variant="secondary"
-            onClick={() => navigate('restaurant-detail', r)}
-            className="gap-2"
-          >
-            <Star className="w-4 h-4" />
-            Kembali ke {r.name}
           </Button>
           <Button
             fullWidth

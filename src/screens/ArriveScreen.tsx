@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { MapPin, Clock, ChevronRight, BookOpen, ArrowLeft } from 'lucide-react';
+import { MapPin, Clock, ChevronRight, ArrowLeft } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useApp } from '../store/AppContext';
 import { Button, VerifiedBadge } from '../components/ui';
@@ -111,13 +111,6 @@ export function ArriveScreen() {
             Yuk, mulai perjalanannya!
             <ChevronRight className="w-5 h-5" />
           </Button>
-          <button
-            onClick={() => navigate('bite-to-rate')}
-            className="w-full flex items-center justify-center gap-1.5 py-2.5 text-sm text-textSecondary font-medium"
-          >
-            <BookOpen className="w-4 h-4" />
-            Langsung rate makanan
-          </button>
         </div>
       </div>
     </div>

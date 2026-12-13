@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { ArrowLeft, Camera, ChevronRight, X, Check, Zap, Plus, Image } from 'lucide-react';
+import { ArrowLeft, Camera, ChevronRight, X, Check, Zap, Plus, Image, ArrowRight } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useApp } from '../store/AppContext';
 import { Button, AutosaveIndicator, VerifiedBadge } from '../components/ui';
@@ -68,7 +68,8 @@ export function BiteToRateScreen() {
 
   const [impressionId, setImpressionId] = useState(() => newImpressionId());
   const [dishName, setDishName] = useState('');
-  const [step, setStep] = useState<BiteStep>('reaction');
+  const hasExistingDishes = (currentDraft?.foodImpressions?.length ?? 0) > 0;
+  const [step, setStep] = useState<BiteStep>(hasExistingDishes ? 'complete' : 'reaction');
   const [reaction, setReaction] = useState<Reaction | undefined>();
   const [tasteTags, setTasteTags] = useState<TasteTag[]>([]);
   const [score, setScore] = useState<number | undefined>();
@@ -241,14 +242,7 @@ export function BiteToRateScreen() {
               </div>
             )}
 
-            <div className="flex flex-col gap-2">
-              <Button fullWidth size="lg" onClick={goNext} disabled={!dishName || !reaction}>
-                {!dishName ? 'Isi nama hidangan dulu ya' : reaction ? <>Lanjut: Karakter Rasa <ChevronRight className="w-5 h-5 ml-1" /></> : 'Pilih reaksinya dulu yuk'}
-              </Button>
-              {dishName && !reaction && (
-                <button onClick={goNext} className="text-sm text-textSecondary py-2 text-center">Lewati reaksi</button>
-              )}
-            </div>
+            <div className="pb-24" />
           </div>
         )}
 
@@ -279,12 +273,7 @@ export function BiteToRateScreen() {
               </div>
             )}
 
-            <div className="flex flex-col gap-2">
-              <Button fullWidth size="lg" onClick={goNext}>
-                Lanjut: Kasih Nilai <ChevronRight className="w-5 h-5 ml-1" />
-              </Button>
-              <button onClick={goNext} className="text-sm text-textSecondary py-2 text-center">Lewati dulu</button>
-            </div>
+            <div className="pb-24" />
           </div>
         )}
 
@@ -314,12 +303,7 @@ export function BiteToRateScreen() {
               </div>
             )}
 
-            <div className="flex flex-col gap-2">
-              <Button fullWidth size="lg" onClick={goNext} disabled={!score}>
-                {score ? <>Lanjut: Abadikan <ChevronRight className="w-5 h-5 ml-1" /></> : 'Pilih nilainya dulu'}
-              </Button>
-              <button onClick={goNext} className="text-sm text-textSecondary py-2 text-center">Lewati dulu</button>
-            </div>
+            <div className="pb-24" />
           </div>
         )}
 
@@ -412,76 +396,130 @@ export function BiteToRateScreen() {
               </div>
             )}
 
-            <div className="flex flex-col gap-2 pb-8">
-              <Button fullWidth size="lg" onClick={() => setStep('complete')} className="gap-2">
-                <Check className="w-5 h-5" />
-                Simpan Hidangan Ini
-              </Button>
-              <button onClick={() => setStep('complete')} className="text-sm text-textSecondary py-2 text-center">
-                Lewati & simpan
-              </button>
-            </div>
+            <div className="pb-24" />
           </div>
         )}
 
-        {/* STEP COMPLETE: Summary + choice */}
+        {/* STEP COMPLETE: All dishes summary + choice */}
         {step === 'complete' && (
-          <div className="animate-fade-in space-y-5">
-            {/* Success animation */}
-            <div className="text-center py-4">
-              <div className="text-5xl mb-2">🎉</div>
+          <div className="animate-fade-in space-y-4">
+            {/* Header */}
+            <div className="text-center py-3">
+              <div className="text-4xl mb-2">🎉</div>
               <h3 className="text-lg font-bold text-textPrimary">
-                {dishName ? `"${dishName}" sudah dicatat!` : 'Hidangan sudah dicatat!'}
+                {(currentDraft?.foodImpressions?.length ?? 1) > 1
+                  ? `${currentDraft?.foodImpressions?.length} hidangan dicatat!`
+                  : `${dishName ? `"${dishName}"` : 'Hidangan'} sudah dicatat!`}
               </h3>
-              <p className="text-sm text-textSecondary mt-1">
-                Total {(currentDraft?.foodImpressions?.length ?? 1)} hidangan di kunjungan ini
-              </p>
+              <p className="text-xs text-textSecondary mt-1">Mau tambah hidangan lain atau lanjut?</p>
             </div>
 
-            {/* Food moment card */}
-            <div className="bg-surface rounded-2xl shadow-card p-4 border border-border">
-              {selectedPhoto && (
-                <img src={selectedPhoto} alt="" className="w-full h-32 object-cover rounded-xl mb-3" />
-              )}
-              <div className="flex items-center gap-2 mb-2">
-                {reaction && <span className="text-2xl">{REACTIONS.find(r => r.id === reaction)?.emoji}</span>}
-                {reaction && <span className="text-sm font-semibold text-textPrimary">{REACTIONS.find(r => r.id === reaction)?.label}</span>}
-                {score && <span className="text-sm font-bold text-textSecondary">★ {score}/5</span>}
-              </div>
-              {dishName && <p className="text-xs font-medium text-textSecondary mb-1.5">{dishName}</p>}
-              {tasteTags.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {tasteTags.map(t => (
-                    <span key={t} className="text-xs bg-primary-soft text-primary px-2.5 py-1 rounded-full font-medium capitalize">
-                      {TASTE_TAGS.find(tt => tt.id === t)?.label ?? t}
-                    </span>
-                  ))}
-                </div>
-              )}
-              {note && <p className="text-xs text-textSecondary mt-2 italic">"{note}"</p>}
+            {/* All dishes list */}
+            <div className="space-y-2">
+              {(currentDraft?.foodImpressions ?? []).map((imp, idx) => {
+                const reactionData = REACTIONS.find(rx => rx.id === imp.reaction);
+                return (
+                  <div key={imp.id} className="bg-surface rounded-2xl border border-border/40 shadow-card p-3.5 flex items-start gap-3">
+                    {/* Reaction emoji */}
+                    <div className="w-10 h-10 rounded-xl bg-primary-soft flex items-center justify-center flex-shrink-0 text-xl">
+                      {reactionData?.emoji ?? '🍽️'}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-sm font-bold text-textPrimary truncate">
+                          {imp.dishName ?? `Hidangan ${idx + 1}`}
+                        </p>
+                        {imp.score && (
+                          <span className="text-xs font-bold text-mango flex-shrink-0">★ {imp.score}/5</span>
+                        )}
+                      </div>
+                      <p className="text-xs text-textSecondary mt-0.5">{reactionData?.label ?? ''}</p>
+                      {imp.tasteTags.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mt-1.5">
+                          {imp.tasteTags.map(t => (
+                            <span key={t} className="text-[10px] bg-primary-soft text-primary px-2 py-0.5 rounded-full font-medium capitalize">
+                              {TASTE_TAGS.find(tt => tt.id === t)?.label ?? t}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                      {imp.note && (
+                        <p className="text-[11px] text-textSecondary mt-1 italic line-clamp-1">"{imp.note}"</p>
+                      )}
+                    </div>
+                    {imp.photoUrl && (
+                      <img src={imp.photoUrl} alt="" className="w-12 h-12 rounded-xl object-cover flex-shrink-0" />
+                    )}
+                  </div>
+                );
+              })}
             </div>
 
-            {/* Choice buttons */}
-            <div className="space-y-3 pb-6">
-              <button
-                onClick={startNewMoment}
-                className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl border-2 border-dashed border-primary/30 text-primary font-semibold text-sm hover:bg-primary-soft transition-all active:scale-[0.98]"
-              >
-                <Plus className="w-5 h-5" />
-                Tambah hidangan lain
-              </button>
+            {/* Tambah hidangan — inline di bawah kartu */}
+            <button
+              onClick={startNewMoment}
+              className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl border-2 border-dashed border-primary/25 text-primary font-semibold text-sm hover:bg-primary-soft transition-all active:scale-[0.98]"
+            >
+              <Plus className="w-4 h-4" />
+              Tambah hidangan lain
+            </button>
 
-              <Button fullWidth size="lg" onClick={() => navigate('enjoy')} className="gap-2">
-                <Zap className="w-5 h-5" />
-                Lanjut ke Suasana Resto
-              </Button>
-
-              <button onClick={() => navigate('leave')} className="w-full text-sm text-textSecondary py-2 text-center">
-                Langsung ke halaman terakhir
-              </button>
-            </div>
+            <div className="pb-24" />
           </div>
         )}
+      </div>
+
+      {/* Fixed bottom bar — kiri = back, kanan = next */}
+      <div className="fixed bottom-0 left-0 right-0 z-30 bg-surface border-t border-border p-4 pb-safe max-w-lg mx-auto">
+        <div className="flex gap-3">
+          {/* Left: back/secondary action */}
+          {step === 'reaction' && momentCount > 0 && (
+            <Button variant="secondary" onClick={() => setStep('complete')} className="whitespace-nowrap">
+              Batalkan
+            </Button>
+          )}
+          {step === 'taste' && (
+            <Button variant="secondary" onClick={() => setStep('reaction')} className="whitespace-nowrap">
+              ← Reaksi
+            </Button>
+          )}
+          {step === 'score' && (
+            <Button variant="secondary" onClick={() => setStep('taste')} className="whitespace-nowrap">
+              ← Rasa
+            </Button>
+          )}
+          {step === 'capture' && (
+            <Button variant="secondary" onClick={() => setStep('score')} className="whitespace-nowrap">
+              ← Nilai
+            </Button>
+          )}
+          {/* Right: primary CTA */}
+          {step === 'reaction' && (
+            <Button fullWidth onClick={goNext} disabled={!dishName || !reaction}>
+              {!dishName ? 'Isi nama hidangan' : reaction ? <>Lanjut: Rasa <ChevronRight className="w-4 h-4" /></> : 'Pilih reaksi dulu'}
+            </Button>
+          )}
+          {step === 'taste' && (
+            <Button fullWidth onClick={goNext}>
+              Lanjut: Kasih Nilai <ChevronRight className="w-4 h-4 ml-1" />
+            </Button>
+          )}
+          {step === 'score' && (
+            <Button fullWidth onClick={goNext} disabled={!score}>
+              {score ? <>Lanjut: Foto <ChevronRight className="w-4 h-4 ml-1" /></> : 'Pilih nilai dulu'}
+            </Button>
+          )}
+          {step === 'capture' && (
+            <Button fullWidth onClick={() => setStep('complete')} className="gap-2">
+              <Check className="w-4 h-4" /> Simpan Hidangan
+            </Button>
+          )}
+          {step === 'complete' && (
+            <Button fullWidth onClick={() => navigate('enjoy')} className="gap-1.5">
+              Lanjut: Suasana <ArrowRight className="w-4 h-4" />
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -353,12 +353,12 @@ export function RestaurantDetailScreen() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/30" />
         <button
           onClick={() => navigate('home')}
-          className="absolute top-12 left-4 w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-md active:scale-95"
+          className="absolute top-4 left-4 w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-md active:scale-95"
         >
           <ArrowLeft className="w-5 h-5 text-textPrimary" />
         </button>
         {/* Distance chip */}
-        <div className="absolute top-12 right-4 bg-black/50 backdrop-blur-sm text-white text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1">
+        <div className="absolute top-4 right-4 bg-black/50 backdrop-blur-sm text-white text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1">
           <MapPin className="w-3 h-3" />
           {r.distance}
         </div>
@@ -637,7 +637,7 @@ export function RestaurantDetailScreen() {
         {canReview ? (
           <Button size="lg" fullWidth onClick={() => startVisit(r)} className="gap-2 shadow-feature">
             <Zap className="w-5 h-5" />
-            Review di {r.name} Sekarang!
+            Review Sekarang!
           </Button>
         ) : (
           <div className="w-full flex flex-col items-center gap-1 py-2.5 px-4 bg-gray-100 border border-border rounded-2xl">

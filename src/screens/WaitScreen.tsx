@@ -107,15 +107,18 @@ export function WaitScreen() {
           </p>
         </div>
 
-        {/* CTAs */}
-        <div className="flex flex-col gap-2 pt-2">
-          <Button fullWidth size="lg" onClick={() => navigate('bite-to-rate')} className="gap-2">
-            Lanjut: Rate Makanannya! 🍴
-            <ChevronRight className="w-5 h-5" />
+        <div className="pb-24" />
+      </div>
+
+      {/* Fixed bottom bar */}
+      <div className="fixed bottom-0 left-0 right-0 z-30 bg-surface border-t border-border p-4 pb-safe max-w-lg mx-auto">
+        <div className="flex gap-3">
+          <Button variant="secondary" onClick={() => navigate('order')} className="whitespace-nowrap">
+            ← Kembali
           </Button>
-          <button onClick={() => navigate('bite-to-rate')} className="text-sm text-textSecondary py-2 text-center">
-            Lewati langkah ini
-          </button>
+          <Button fullWidth onClick={() => navigate('bite-to-rate')} className="gap-1.5">
+            Lanjut: Rate Makanannya! <ChevronRight className="w-4 h-4" />
+          </Button>
         </div>
       </div>
     </div>

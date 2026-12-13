@@ -84,7 +84,6 @@ export function OrderScreen() {
         {/* ── BAGIAN 1: Menemukan Restoran ── */}
         <div>
           <div className="mb-3">
-            <p className="text-[10px] font-bold text-textSecondary uppercase tracking-widest mb-0.5">Pertanyaan 1</p>
             <h3 className="text-base font-bold text-textPrimary">Gampang nggak nemuin restorannya? 🗺️</h3>
             <p className="text-xs text-textSecondary mt-0.5">Coba ingat saat kamu pertama kali mencarinya</p>
           </div>
@@ -127,7 +126,6 @@ export function OrderScreen() {
         {/* ── BAGIAN 2: Cara Pesan ── */}
         <div>
           <div className="mb-3">
-            <p className="text-[10px] font-bold text-textSecondary uppercase tracking-widest mb-0.5">Pertanyaan 2</p>
             <h3 className="text-base font-bold text-textPrimary">Gimana cara pesannya? 🍽️</h3>
             <p className="text-xs text-textSecondary mt-0.5">Mudah nemuin menu dan pesan?</p>
           </div>
@@ -180,17 +178,18 @@ export function OrderScreen() {
           )}
         </div>
 
-        {/* CTAs */}
-        <div className="flex flex-col gap-2 pt-2">
-          <Button fullWidth size="lg" onClick={() => navigate('wait')} className="gap-2">
-            {rating ? 'Lanjut: Waktu Tunggu' : 'Skip, lanjut →'}
-            <ChevronRight className="w-5 h-5" />
+        <div className="pb-24" />
+      </div>
+
+      {/* Fixed bottom bar */}
+      <div className="fixed bottom-0 left-0 right-0 z-30 bg-surface border-t border-border p-4 pb-safe max-w-lg mx-auto">
+        <div className="flex gap-3">
+          <Button variant="secondary" onClick={() => navigate('arrive')} className="whitespace-nowrap">
+            ← Kembali
           </Button>
-          {rating && (
-            <button onClick={() => navigate('wait')} className="text-sm text-textSecondary py-2 text-center">
-              Lewati langkah ini
-            </button>
-          )}
+          <Button fullWidth onClick={() => navigate('wait')} className="gap-1.5">
+            {rating ? <>Lanjut: Waktu Tunggu <ChevronRight className="w-4 h-4" /></> : <>Lewati <ChevronRight className="w-4 h-4" /></>}
+          </Button>
         </div>
       </div>
     </div>

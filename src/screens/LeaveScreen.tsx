@@ -223,17 +223,21 @@ export function LeaveScreen() {
       </div>
 
       {/* Fixed CTA */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 bg-surface border-t border-border p-4 pb-safe">
-        <Button
-          fullWidth
-          size="lg"
-          onClick={handleFinish}
-          disabled={!canFinish}
-          className="gap-2"
-        >
-          <Flag className="w-5 h-5" />
-          {canFinish ? 'Selesai Kunjungan! 🏁' : 'Kasih rating overall dulu ya'}
-        </Button>
+      <div className="fixed bottom-0 left-0 right-0 z-30 bg-surface border-t border-border p-4 pb-safe max-w-lg mx-auto">
+        <div className="flex gap-3">
+          <Button variant="secondary" onClick={() => navigate('enjoy')} className="whitespace-nowrap">
+            ← Suasana
+          </Button>
+          <Button
+            fullWidth
+            onClick={handleFinish}
+            disabled={!canFinish}
+            className="gap-2"
+          >
+            <Flag className="w-4 h-4" />
+            {canFinish ? 'Selesai Kunjungan! 🏁' : 'Rating overall dulu'}
+          </Button>
+        </div>
       </div>
     </div>
   );

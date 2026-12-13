@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CheckCircle2, Eye, EyeOff, AlertCircle, Edit3, ChevronRight, BookOpen } from 'lucide-react';
+import { CheckCircle2, Eye, EyeOff, AlertCircle, Edit3, ChevronRight, BookOpen, ArrowLeft } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useApp } from '../store/AppContext';
 import { Button, VerifiedBadge, RatingStars } from '../components/ui';
@@ -76,6 +76,15 @@ export function DiningStoryScreen() {
 
   return (
     <div className="min-h-screen bg-bg pb-36">
+      {/* Back button — sembunyikan jika review sudah dipublikasikan */}
+      {!currentDraft?.isPublished && (
+        <button
+          onClick={() => navigate('leave')}
+          className="fixed top-4 left-4 z-50 w-9 h-9 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center"
+        >
+          <ArrowLeft className="w-5 h-5 text-white" />
+        </button>
+      )}
       {/* Restaurant hero */}
       <div className="relative h-40 overflow-hidden">
         <img src={r.coverImage || r.image} alt={r.name} className="w-full h-full object-cover" />
